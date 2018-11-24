@@ -15,11 +15,11 @@ OCD implements this story for deploying:
 
 ```
 Given an application image with tag $TAG in the registry 
-and a pull request that changes the ocd-deployed configuration to deploy $TAG in the $ENV git repo
+and a pull request to configire ocd-deployer to deploy $TAG in the $ENV git repo
 When the pull request is merged to master
-Then the ocd-environment-webhook will download `deployment-values.yaml` with $TAG from the app git repo
+Then the webhook will download yaml with $TAG from the app git repo
 And pull the latest $ENV git repo 
-And run helm to upgrade the app using `deployment-values.yaml`
+And run helm to upgrade the app using the yaml
 ```
 
 # Managing Configuration 
