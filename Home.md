@@ -3,10 +3,9 @@
 OCD implements this story for building:
 
 ```
-Given a developer wants to create a release of than application 
+Given a developer wants to create a release of an application 
 When they push a git tag $TAG
 Then ocd-builder-webhook will trigger ocd-deployer to run an s2i container build
-And create a release of the deployment-values.yaml
 And will apply $TAG to the container image in the registry
 ```
 
@@ -16,12 +15,11 @@ OCD implements this story for deploying:
 
 ```
 Given an application image with tag $TAG in the registry 
-and release $TAG of the deployment-values.yaml in the app git repo
 and a pull request that changes the ocd-deployed configuration to deploy $TAG in the $ENV git repo
 When the pull request is merged to master
-Then the ocd-environment-webhook will pull deployment-values.yaml released with $TAG from the app git repo
+Then the ocd-environment-webhook will download `deployment-values.yaml` with $TAG from the app git repo
 And pull the latest $ENV git repo 
-And run helm to upgrade the app 
+And run helm to upgrade the app using `deployment-values.yaml`
 ```
 
 # Managing Configuration 
