@@ -18,9 +18,8 @@ OCD implements this story for deploying:
 ```
 Given an application image with tag $TAG in the registry 
 and a pull request to have $TAG in the $ENV git repo
-When the pull request is merged to master
-Then the webhook will download yaml tagged with $TAG 
-And pull the latest $ENV git repo 
+When they merge the pull request 
+Then the webhook will checkout  the $ENV git repo 
 And run helm to upgrade the app
 ```
 
@@ -29,9 +28,10 @@ And run helm to upgrade the app
 OCD implements this story for managing configuration such as 3rd party API credentials:
 
 ```
-Given a developer wants to update the credentials to $ENV
-And has created a pull request with a GPG encrypted file in the $ENV git repo
+Given a developer wants to update the credentials within $ENV
+And has created a pull request with a GPG encrypted credentials in the $ENV git repo
 When they merge the pull request 
-Then the webhook will decrypt the file in the $ENV repo
-And use helm to apply the updated to $ENV
+Then the webhook will checkout  the $ENV git repo 
+And unencrypt the credentials 
+And run helm to upgrade the app
 ```
