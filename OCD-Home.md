@@ -1,12 +1,12 @@
 # Building
 
-OCD implements this stojry for building:
+OCD implements this story for building:
 
-> Given a developer wants to create a release of than application 
-> When they push a git tag $TAG
-> Then ocd-builder-webhook will trigger ocd-deployer to run an s2i container build
-> And create a release of the deployment-values.yaml
-> And will apply $TAG to the container image in the registry 
+Given a developer wants to create a release of than application 
+When they push a git tag $TAG
+Then ocd-builder-webhook will trigger ocd-deployer to run an s2i container build
+And create a release of the deployment-values.yaml
+And will apply $TAG to the container image in the registry
 
 # Deploying
 
