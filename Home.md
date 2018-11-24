@@ -9,7 +9,7 @@ Then the webhook will trigger ocd-deployer to run an s2i build
 And will apply $TAG to the container image in the registry
 ```
 
-The [s2i documentation](https://github.com/openshift/source-to-image/blob/master/README.md) has details of how to use official, community or roll-your-own s2i images to compile your application code.
+The [s2i documentation](https://github.com/openshift/source-to-image/blob/master/README.md) has details of how to use official, community, or homemade s2i images to compile your application code.
 
 # Deploying
 
