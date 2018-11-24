@@ -5,9 +5,11 @@ OCD implements this story for building:
 ```
 Given a developer wants to create a release of an application 
 When they push a git tag $TAG
-Then ocd-builder-webhook will trigger ocd-deployer to run an [s2i](https://github.com/openshift/source-to-image/blob/master/README.md) build
+Then ocd-builder-webhook will trigger ocd-deployer to run an s2i build
 And will apply $TAG to the container image in the registry
 ```
+
+The [s2i documentation](https://github.com/openshift/source-to-image/blob/master/README.md) has details of how to use official, community or roll-your-own s2i images to compile your application code.
 
 # Deploying
 
