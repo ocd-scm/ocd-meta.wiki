@@ -26,12 +26,12 @@ And run helm to upgrade the app
 
 # Managing Configuration 
 
-OCD implements this story for managing configuration such as credentials:
+OCD implements this story for managing configuration such as 3rd party API credentials:
 
 ```
-Given the developer has been told the git secret
-And has created a pull request to updated an encrypted file in the $ENV git repos 
+Given a developer wants to update the credentials to $ENV
+And has created a pull request with a GPG encrypted file in the $ENV git repo
 When they merge the pull request 
-Then the ocd-environment-webhook will decrypt the files in the $ENV repo
-And use helm to apply the update to $ENV
+Then the webhook will decrypt the file in the $ENV repo
+And use helm to apply the updated to $ENV
 ```
