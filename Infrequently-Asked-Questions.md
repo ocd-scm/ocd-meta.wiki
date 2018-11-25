@@ -1,16 +1,8 @@
 ### Where’s the OCD Jenkins/alternative?
 
-OCD is about continuous delivery of code you tag in git. You are free to use whatever continuous build and test system you want, with any branch and merge strategy you want. When you want to deploy then push a tag and OCD will do a release build. 
+It’s the philosophy of OCD that there isn’t a single “CI+CD” that fits everyone. Using a “CI” that best integrates into your agile tools to track your work is optimal. Using a “CD” that runs from git and automates syncing k8s from git is optimal. You can mix and match and not have to compromise on a “one stop” solution that doesn’t quite fit exactly your ways of working.
 
-Note that OCD builds and tags with s2i. So you have a choice.  Do you have your continuous build use s2i or the stock language support of your favourite build engine. What is optimal very much depends on:
-
- 1. What testing you do on the continuous build
- 1. Which languages and frameworks you use and how much they abstract you from the OS
- 1. How easy your chosen build tools make it to build and test using s2i images or matching runtime images. 
-
-If you use Origin itself with Jenkins for continuous build it’s a no brainier to use s2i. continuous build tool. Note that most good build tools are moving to “bring your own build image”. The problem bites if you are mandated to use a solution that doesn’t have good containers support and you are using low level languages. 
-
-It’s very much the philosophy of OCD that there isn’t a single “CI+CD” that fits everyone. Using a “CI” that best integrates into your agile tools to track work is optimal. Using a “CD” that runs from git and automated k8s delivery is optimal. You can mix and match and not have to compromise on a “one stop” solution that doesn’t quite fit exactly your ways if working. 
+OCD is about continuous delivery of code you tag in git. You are free to use whatever continuous build and test system you want with any branch and merge strategy you want. When you want to deploy then push a tag and OCD will do a release build. 
 
 ### Why no Dockerfile in your demo repositories?
 
@@ -18,4 +10,14 @@ Using a Dockerfile is an antipattern. It makes security patching framework code 
 
 By way of example at uniqkey.eu there is a slack reminder to check for new patched versions of the latest php and node.js s2i images. A slackbot sees the reminder and checks what's available against whats in the openshift cluster. It output to the slack channel the upgrade commands. By applying the update once all the applications that are built using that image are automatically rebuilt immediately.
 
-That seems to be a break the 
+### Our continuous build service doesn’t support `s2i` what can I do?
+
+This might not matter depending on:
+
+ 1. What testing you do on the continuous build
+ 1. Which languages and frameworks you use and how much they abstract from low level details
+ 1. Whether your continuous build service supports containers. 
+
+If your build system can use containers then the official s2i images that have the compile tools come with a matching runtime image that had the frameworks. You should be able to use one or other of them in your build.
+
+If your build service doesn’t do containers then you can unit test in your IDE and then run s2i locally to debug in the correct container on your workstation. 
