@@ -2,7 +2,7 @@
 
 OCD is about continuous delivery of code you tag in git. You are free to use whatever continuous build and test system you want, with any branch and merge strategy you want. When you want to deploy then push a tag and OCD will do a release build. 
 
-Note that OCD builds and tags with s2i. So you have a choice do you have your continuous build use s2i or the stock language support of your favourite build engine. What is optimal very much depends on:
+Note that OCD builds and tags with s2i. So you have a choice.  Do you have your continuous build use s2i or the stock language support of your favourite build engine. What is optimal very much depends on:
 
  1. What testing you do on the continuous build
  1. Which languages and frameworks you use and how much they abstract you from the OS
