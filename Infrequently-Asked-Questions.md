@@ -10,7 +10,7 @@ Note that OCD builds and tags with s2i. So you have a choice.  Do you have your 
 
 If you use Origin itself with Jenkins for continuous build it’s a no brainier to use s2i. continuous build tool. Note that most good build tools are moving to “bring your own build image”. The problem bites if you are mandated to use a solution that doesn’t have good containers support and you are using low level languages. 
 
-It’s very much the philosophy of OCD that there isn’t a single “CI+CD” that fits everyone. Using a “CI” there best integrate into your agile tools is optimal. Using a “CD” that runs from git and automated k8s delivery is optimal. You can mix and match and not have to compromise on a “one stop” solution that doesn’t quite fit exactly your ways if working. 
+It’s very much the philosophy of OCD that there isn’t a single “CI+CD” that fits everyone. Using a “CI” that best integrates into your agile tools to track work is optimal. Using a “CD” that runs from git and automated k8s delivery is optimal. You can mix and match and not have to compromise on a “one stop” solution that doesn’t quite fit exactly your ways if working. 
 
 ### Why no Dockerfile in your demo repositories?
 
