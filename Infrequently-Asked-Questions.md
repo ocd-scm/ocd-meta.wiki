@@ -18,9 +18,11 @@ This might not matter depending on:
  1. Which languages and frameworks you use and how much they abstract from low level details
  1. Whether your continuous build service supports containers. 
 
-If your build system can use containers then the official s2i images that have the compile tools come with a matching runtime image that had the frameworks. You should be able to use one or other of them in your build.
+If your build system can use containers then the official s2i images that have the compile tools come with a matching runtime images that had the frameworks. You should be able to use one or other of them in your build. In the worst case they are all opensource so you can fork them. 
 
 If your build service doesn’t do containers then you can try:
 
- * Run s2i locally to debug in the correct container on your workstation. Annoyingly it only want to build a git remote branch by default. You can can push to a personal repo or branch. As a hack I rename `.git` and build “.” and it will build my local files. 
+ * Run s2i locally to build and debug in the correct container on your workstation. Annoyingly it only want to build a git remote branch by default. You can can push to a personal repo or branch. As a hack I rename `.git` and build “.” and it will build my local files. 
  * Expose your openshift registry to pull the latest release image and use a local Dockerfile to copy into it your local folders to debug.  
+ * Run minishift locally an build and test there. Personally I think that every developer having to run minishift locally isn’t a great option as it’s a bit of a monster and easily broken due to conflicts with normal docker tooling. 
+
