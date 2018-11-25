@@ -1,3 +1,15 @@
+### Where’s the OCD Jenkins/alternative?
+
+OCD is about continuous delivery of code you tag in git. You are free to use whatever continuous build and test system you want, with any branch and merge strategy you want. When you want to deploy then push a tag and OCD will do a release build. 
+
+Note that OCD builds and tags with s2i. So you have a choice do you have you continuous build always build with s2i of the frameworks you favourite build engine has to hand. This very much depends on:
+
+ 1. What testing you do on the continuous build
+ 1. Which languages and frameworks you use and how much they abstract you from the OS
+ 1. How easy your chosen build tools make it to build and test using s2i images or matching runtime images. 
+
+If you use Origin itself with Jenkins for continuous build it’s a no brainier to use s2i. If what you do is test API business logic on the continuous build using a high level language (java or php) and then need to deploy it to test with all the different mobile clients of your API then you may as well just use a SaaS build tools default support for the languages you use. It all depends on your circumstances. 
+
 ### Why no Dockerfile in your demo repositories?
 
 Using a Dockerfile is an antipattern. It makes security patching framework code harder.  With `s2i` there is a clean separation of "the application code" and "the frameworks" that run it. Better yet you can bump the version of the frameworks that are running the code without making any changes to the application git repo. 
