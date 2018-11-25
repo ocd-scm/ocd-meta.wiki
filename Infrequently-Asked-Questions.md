@@ -20,4 +20,7 @@ This might not matter depending on:
 
 If your build system can use containers then the official s2i images that have the compile tools come with a matching runtime image that had the frameworks. You should be able to use one or other of them in your build.
 
-If your build service doesn’t do containers then you can unit test in your IDE and then run s2i locally to debug in the correct container on your workstation. 
+If your build service doesn’t do containers then you can try:
+
+ * Run s2i locally to debug in the correct container on your workstation. Annoyingly it only want to build a git remote branch by default. You can can push to a personal repo or branch. As a hack I rename `.git` and build “.” and it will build my local files. 
+ * Expose your openshift registry to pull the latest release image and use a local Dockerfile to copy into it your local folders to debug.  
