@@ -22,7 +22,7 @@ If your build system can use containers then the official s2i images that have t
 
 If your build service doesn’t do containers then you can try:
 
- * Run s2i locally to build and debug in the correct container on your workstation. Annoyingly it only want to build a git remote branch by default. You can can push to a personal repo or branch. As a hack I rename `.git` and build “.” and it will build my local files. 
+ * Run s2i locally to build and debug in the correct container on your workstation. Annoyingly it only want to build a git remote branch by default. You can can push to a personal repo or branch. As a hack I rename `.git` and build “.” and it will build my local uncommitted files. 
  * Expose your openshift registry to pull the latest release image and use a local Dockerfile to copy into it your local folders to debug.  
  * Run minishift locally an build and test there. Personally I think that every developer having to run minishift locally isn’t a great option as it’s a bit of a monster and easily broken due to conflicts with normal docker tooling. 
 
