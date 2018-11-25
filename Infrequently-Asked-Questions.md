@@ -8,9 +8,9 @@ Note that OCD builds and tags with s2i. So you have a choice.  Do you have your 
  1. Which languages and frameworks you use and how much they abstract you from the OS
  1. How easy your chosen build tools make it to build and test using s2i images or matching runtime images. 
 
-If you use Origin itself with Jenkins for continuous build it’s a no brainier to use s2i. If what you do is test API business logic on the continuous build using a high level language (java or php) and then need to deploy it to test with all the different mobile clients of your API then it depends on your chosen continuous build tool. Since all you do is test high level logic, not data and integrations in the build, making your build more like live depends on whether your build tool properly supports containers. 
+If you use Origin itself with Jenkins for continuous build it’s a no brainier to use s2i. continuous build tool. Note that most good build tools are moving to “bring your own build image”. The problem bites if you are mandated to use a solution that doesn’t have good containers support and you are using low level languages. 
 
-Note that most good build tools are moving to “bring your own build image”. It’s very much the philosophy of OCD that there isn’t a single “CI+CD” that fits everyone. Using a “CI” there best integrate into your agile tools is optimal. Using a “CD” that runs from git and automated k8s delivery is optimal. You can mix and match and not have to compromise on a “one stop” solution that doesn’t quite fit exactly your ways if working. 
+It’s very much the philosophy of OCD that there isn’t a single “CI+CD” that fits everyone. Using a “CI” there best integrate into your agile tools is optimal. Using a “CD” that runs from git and automated k8s delivery is optimal. You can mix and match and not have to compromise on a “one stop” solution that doesn’t quite fit exactly your ways if working. 
 
 ### Why no Dockerfile in your demo repositories?
 
