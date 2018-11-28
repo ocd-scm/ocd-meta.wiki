@@ -6,7 +6,9 @@ OCD is an optionated automation toolkit for continuous deployment of application
  * Deploying tagged container images and their configuration automatically when a git tag is applied to the environment git repo.
  * Deploying GPG encrypted secrets and configmaps automatically when a git tag is applied to the environment git repo. 
 
-OCD provides webhooks that pattern match on git release events (tag push events or manual releases). It doesn't have any opinions about how you develop code with git, which git server you use, nor which continuous build tool or service you use to automate testing of your code.
+OCD provides webhooks that pattern match on git release events (tag push events or manual releases). It doesn't have any opinions about how you develop code with git, which git server you use, nor which continuous build tool or service you use to automate testing of your code. 
+
+Under the bonnet OCD uses Helm with some generic charts that are optimised for running 12factor.net style webapps and microservices. Helm is also very good at running databases and other fussy deployments.  So it should be possible to extend the OCD scripts to manage arbitrary deployment on arbitrary Kubernetes distributions that support Helm.
 
 The following sections describes what OCD does as user stories.  
 
