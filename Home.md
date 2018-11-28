@@ -32,8 +32,8 @@ OCD implements this story for managing configuration such as 3rd party API crede
 ```
 Given a developer wants to update the credentials within $ENV
 And has created a pull request with a GPG encrypted credentials in the $ENV git repo
-When they merge the pull request 
-Then the webhook will checkout  the $ENV git repo 
+When they merge the pull request in the $ENV git repo 
+Then an OCD webhook will checkout  the $ENV git repo 
 And unencrypt the credentials 
-And run helm to upgrade the app
+And run helm to upgrade the secret in $ENV
 ```
