@@ -5,7 +5,7 @@ OCD implements this story for building:
 ```
 Given a developer wants to create a release of an application 
 When they push a git tag $TAG
-Then the webhook will trigger ocd-deployer to run an s2i build
+Then an OCD webhook will trigger ocd-deployer to run an s2i build
 And will apply $TAG to the container image in the registry
 ```
 
@@ -21,7 +21,7 @@ OCD implements this story for deploying:
 Given an application image with tag $TAG in the registry 
 and a pull request to have $TAG in the $ENV git repo
 When they merge the pull request in the $ENV git repo 
-Then the webhook will checkout  the $ENV git repo 
+Then the OCD webhook will checkout  the $ENV git repo 
 And run helm to upgrade the app
 ```
 
