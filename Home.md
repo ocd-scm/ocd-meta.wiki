@@ -19,7 +19,8 @@ OCD implements this story for building:
 ```
 Given a developer wants to create a release of an application 
 When they push a git tag $TAG
-Then an OCD webhook will trigger ocd-deployer to run an s2i build
+Or create a git release that matches a regular expression
+Then an OCD webhook will trigger and run an s2i build
 And will apply $TAG to the container image in the registry
 ```
 
