@@ -1,4 +1,16 @@
-# Building
+# OCD Overview
+
+OCD is an optionated automation toolkit for continuous deployment of applications and configuration onto [Origin Community Distribution of Kubernetes "OKD"](https://www.okd.io) and it's commercial derivatives. It targets full automation of:
+
+ * Building a tagged container image into the Origin registry automatically when a git tag is applied to the application git repo. 
+ * Deploying tagged container images and their configuration automatically when a git tag is applied to the environment git repo.
+ * Deploying GPG encrypted secrets and configmaps automatically when a git tag is applied to the environment git repo. 
+
+OCD provides webhooks that pattern match on git release events (tag push events or manual releases). It doesn't have any opinions about how you develop code with git, which git server you use, nor which continuous build tool or service you use to automate testing of your code.
+
+The following sections describes what OCD does as user stories.  
+
+## Building
 
 OCD implements this story for building:
 
@@ -13,7 +25,7 @@ The [s2i documentation](https://github.com/openshift/source-to-image/blob/master
 
 Note that some teams might want to release automatically on merge of a PR to a branch. You can automate applying the tag using a githook. 
 
-# Deploying
+## Deploying
 
 OCD implements this story for deploying:
 
@@ -25,7 +37,7 @@ Then the OCD webhook will checkout the $ENV git repo
 And run helm to upgrade the app
 ```
 
-# Managing Configuration 
+## Managing Configuration 
 
 OCD implements this story for managing configuration such as 3rd party API credentials:
 
