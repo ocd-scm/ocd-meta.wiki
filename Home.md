@@ -23,7 +23,9 @@ Then an OCD webhook will trigger and run an s2i build
 And will apply $TAG to the container image in the registry
 ```
 
-The [s2i documentation](https://github.com/openshift/source-to-image/blob/master/README.md) has details of how to use official, community, or homemade s2i images to compile your application code. See the infrequently asked questions as to why s2i is preferred over a Dockerfile. 
+See the [ocd-builder](https://github.com/ocd-scm/ocd-builder/blob/master/README.md) repo.
+
+The [s2i documentation](https://github.com/openshift/source-to-image/blob/master/README.md) has details of how to use official, community, or homemade s2i images to compile your application code. See the [infrequently asked questions](https://github.com/ocd-scm/ocd-meta/wiki/Infrequently-Asked-Questions) as to why s2i is preferred over a Dockerfile. 
 
 Note that some teams might want to release automatically on merge of a PR to a branch. You can automate applying the tag using a githook. 
 
@@ -39,6 +41,8 @@ Then the OCD webhook will checkout the $ENV git repo
 And run helm to upgrade the app
 ```
 
+See [ocd-environment-webhook](https://github.com/ocd-scm/ocd-environment-webhook).
+
 ## Managing Configuration 
 
 OCD implements this story for managing configuration such as 3rd party API credentials:
@@ -51,3 +55,5 @@ Then an OCD webhook will checkout  the $ENV git repo
 And unencrypt the credentials 
 And run helm to upgrade the secret in $ENV
 ```
+
+See [ocd-environment-webhook](https://github.com/ocd-scm/ocd-environment-webhook).
