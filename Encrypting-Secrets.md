@@ -18,7 +18,7 @@ Now generate a key pair for OCD deployment tools using that passphrase using the
 
 `gpg --full-generate-key`
 
-Now you need can export both the public and private key using the email you provided to the wizard. In the rest of this document we will assume that is `ocd.test@local.host` but you should us something recognisable to your team as being the OCD system so that they understand why it can decrypt your secrets:
+Now you need can export both the public and private key using the email you provided to the wizard. In the rest of this document, we will assume that is `ocd.test@local.host` but you should use something recognisable to your team as being the OCD system so that they understand why it can decrypt your secrets:
 
 ```
 mkdir gpg
@@ -61,7 +61,7 @@ echo "$passphrase" | gpg --pinentry loopback --import --passphrase-fd 0 gpg/ocd-
 gpg --list-secret-keys
 ```
 
-The import command should report "secret keys imported: 1" and the list secret keys command should show that gpg keyring holds the imported private key. 
+The import command should report "secret keys imported: 1" and the list secret keys command should show that gpg keyring holds the imported private key. If not check for cut-and-paste errors that the passphrase of the key doesn't match the text file on disk. 
 
 Now we need to push the passphrase into a k8s secret so that the OCD image can use it: 
 
@@ -78,7 +78,7 @@ EOF
 )
 ```
 
-You might also want to backup the passphrase with git secret:
+You might also want to encrypt the passphrase and store it with git secret so that you have a backup:
 
 ```
 # this won’t work unless it is named in .gitignore
