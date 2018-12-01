@@ -63,7 +63,7 @@ gpg --list-secret-keys
 
 The import command should report "secret keys imported: 1" and the list secret keys command should show that gpg keyring holds the imported private key. 
 
-Now we need OCD to be able to decrypt the secret files. To do this we load the passphrasee directly into k8s:
+Now we need to push the passphrase into a k8s secret so that the OCD image can use it: 
 
 ```
 # see https://superuser.com/a/1379872/285325
