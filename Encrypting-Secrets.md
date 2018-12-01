@@ -1,8 +1,8 @@
-We recommend encrypting secrets withing git using [git-secret](http://git-secret.io) which is shell wrapper that uses GPG. Note that when you are using `git secret` everyone needs to be using versions of GPG that can share the same private key ring stored in git. If it’s not possible for everyone to use the same GPG the can run a docket container with the correct GPG. The following instructions are tested in GPG 2.2 that is used by OCD. This means that everyone that wants to update secrets with git should upgrade to GPG 2.2 else run the OCD docker container to hide or reveal the secrets. 
+We recommend encrypting secrets withing git using [git-secret](http://git-secret.io) which is shell wrapper that uses GPG. Note that when you are using `git secret` everyone needs to be using versions of GPG that can share the same key ring stored in git. This typically means using the same major.minor number version of GPG. If it’s not possible for everyone to use the same GPG version they can run a docker container with a matching GPG version. The following instructions are tested with GPG 2.2 that is used by OCD. This means that everyone that wants to update secrets within git should run GPG 2.2 else run the OCD docker container to hide or reveal the secrets. 
 
 In order to have OCD decrypt secrets with GPG we first need it to have its own GPG public and private key. The private key needs to be secured with a strong passphrase. The public key is implicitly stored in the git repo by the command `git secret tell`. The private key we explicitly store in git which is safe as long as we use a strong passphrase. The passphrase we store directly within a Kubernetes secret. 
 
-First, let's generate the strong passphrase. As we are being git driven we do this inside our environment repo:
+First, let's generate a strong passphrase to protect the private key. As we are being git driven we do this inside our environment repo:
 
 ```# ensure that we don't accidentally publish the passphrase to the key
 echo passphrase >> .gitignore
@@ -63,4 +63,14 @@ stringData:
   passphrase: ${passphrase}
 EOF
 )
+```
+
+You might also want to backup the passphrase with git secret:
+
+```
+# this won’t work unless it is named in .gitignore
+git secret add passphrase 
+git secret hide
+git add passphrase.secret .gitsecret/*
+git commit
 ```
