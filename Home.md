@@ -18,9 +18,9 @@ OCD implements this story for building:
 
 ```
 Given a developer wants to create a release of an application 
-When they create a release tag $TAG that matches a regular expression
+When they create a release tag $TAG of the code that matches a regular expression
 Then an OCD webhook will trigger and run an s2i build
-And will apply $TAG to the container image in the registry
+And will apply $TAG to the built container image within the registry
 ```
 
 See the [ocd-builder](https://github.com/ocd-scm/ocd-builder/blob/master/README.md) repo.
