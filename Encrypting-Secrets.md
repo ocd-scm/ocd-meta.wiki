@@ -52,12 +52,13 @@ It is a good idea to repeat the "git secret tell" to share secret access with ot
 
 You should now test whether the OCD container image can use the passphase to import the private key:
 
-```docker run -it -e passphrase=$(<passphrase) -v `pwd`:`pwd` -w `pwd` simonmassey/ocd-environment-webhook:latest /bin/bash
+```
+docker run -it -e passphrase=$(<passphrase) -v $(pwd):$(pwd) -w $(pwd) simonmassey/ocd-environment-webhook:latest /bin/bash
 echo "$passphrase" | gpg --pinentry loopback --import --passphrase-fd 0 gpg/ocd-private.key
 gpg --list-secret-keys
 ```
 
-The import command should report `secret keys imported: 1` and the list secret keys command should show that gpg keyring holds the imported private key. 
+The import command should report "secret keys imported: 1" and the list secret keys command should show that gpg keyring holds the imported private key. 
 
 Now we need OCD to be able to decrypt the secret files. To do this we load the passphrasee directly into k8s:
 
