@@ -53,8 +53,11 @@ It is a good idea to repeat the "git secret tell" to share secret access with ot
 You should now test whether the OCD container image can use the passphase to import the private key:
 
 ```
+# run docker
 docker run -it -e passphrase=$(<passphrase) -v $(pwd):$(pwd) -w $(pwd) simonmassey/ocd-environment-webhook:latest /bin/bash
+# import the secret key from $(pwd) in host
 echo "$passphrase" | gpg --pinentry loopback --import --passphrase-fd 0 gpg/ocd-private.key
+# check that the key was imported
 gpg --list-secret-keys
 ```
 
