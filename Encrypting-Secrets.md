@@ -42,13 +42,22 @@ git add .gitignore
 git secret add database.password
 # actually encrypt the file. this implicitly stores the public key under folder .gitsecret
 git secret hide
-# git add the encryped file and the git secret store
+# git add the encrypted file and the git secret store
 git secret add database.password.secret .gitsecret/*
 # and we are done
 git commit 
 ```
 
-You can now add the "git secret tell" other team members who's GPG public key you have imported with `gpg --import public.key` and have them also reveal/hide the credentials. 
+It is a good idea to repeat the "git secret tell" to share secret access with other team members who's GPG public key you have imported with `gpg --import public.key`. They can then reveal/hide the credentials to be able to update the secret information. 
+
+You should now test whether the OCD container image can use the passphase to import the private key:
+
+```docker run -it -e passphrase=$(<passphrase) -v `pwd`:`pwd` -w `pwd` simonmassey/ocd-environment-webhook:latest /bin/bash
+echo "$passphrase" | gpg --pinentry loopback --import --passphrase-fd 0 gpg/ocd-private.key
+gpg --list-secret-keys
+```
+
+The import command should report `secret keys imported: 1` and the list secret keys command should show that gpg keyring holds the imported private key. 
 
 Now we need OCD to be able to decrypt the secret files. To do this we load the passphrasee directly into k8s:
 
