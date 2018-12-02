@@ -10,19 +10,19 @@ Using a Dockerfile is an antipattern. It makes security patching framework code 
 
 By way of example at uniqkey.eu there is a slack reminder to check for new patched versions of the latest php and node.js s2i images. A slackbot sees the reminder and checks what's available against whats in the openshift cluster. It output to the slack channel the upgrade commands. By applying the update once all the applications that are built using that image are automatically rebuilt immediately. No coordination is needed to code review changing a Docker file in each repo. 
 
+### Given that using a Dockerfile is an anti-pattern why do some of your repos have them? 
+
+Wow you caught me. This is because I am building my images using a free build service and not in my own Origin cluster. It is on my to-do list to upgrade to `s2i` everywhere once OCD has a first stable release. 
+
 ### Our continuous build service doesn’t support `s2i` what can I do?
 
 This might not matter depending on:
 
- 1. What testing you do on the continuous build
- 1. Which languages and frameworks you use and how much they abstract from low level details
  1. Whether your continuous build service supports containers. 
+ 1. Which languages and frameworks you use and how much they abstract from low-level details
 
-If your build system can use containers then the official s2i images that have the compile tools come with a matching runtime images that had the frameworks. You should be able to use one or other of them in your build. In the worst case they are all opensource so you can fork them. 
-
-If your build service doesn’t do containers then you can try:
+If your build system can use containers then you can run the official s2i images that have the compile tools. [Here is an example](https://gist.github.com/simbo1905/056d193328c81250a54b7c68f8a9e77b) of running `s2i` on ciricleci.com. It is hard to imagine a modern build tool that won't let you use docker to build your code.  If your build service really doesn’t do containers then you can try:
 
  * Run s2i locally to build and debug in the correct container on your workstation. Annoyingly it only want to build a git remote branch by default. You can can push to a personal repo or branch. As a hack I rename `.git` and build “.” and it will build my local uncommitted files. 
  * Expose your openshift registry to pull the latest release image and use docker volumes to mount your local build into it. In the worst case you can use a local Dockerfile to copy into it.  
- * Run minishift locally and build and test there. Personally I think that every developer having to run minishift locally isn’t a great option as it’s a bit of a monster and easily broken due to conflicts with normal docker tooling. Probably someone has to run it to bootstrap OCD but IMHO that justifies the headache of setting it up and keeping it alive. 
-
+ * Run minishift locally and build and test there. Personally, I think that every developer having to run minishift locally isn’t a great option as it’s a bit of a monster and easily broken due to conflicts with normal docker tooling. Probably someone has to run it to bootstrap OCD but IMHO that justifies the headache of setting it up and keeping it alive. 
