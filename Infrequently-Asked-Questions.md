@@ -1,6 +1,6 @@
 ### How many git repos should we use? 
 
-Teams migrating from other source control management systems often to go with the "mega repo" model of one repo with may folders per deployment. This isn't natural for git. If you are applying release tags to what you release, and independently deploy a dozen different microservices from one repo, all you microservices will have all tags. This implies that in general, you should set up a git organisation have one git repo per deployable, and one git repo per shared library. 
+Teams migrating from other source control management systems often to go with the "mega repo" model of one repo with may folders per deployment. This isn't natural for git. If you are applying release tags to what you release, and independently deploy a dozen different microservices from one repo, all you microservices will have all tags. This implies that in general, you should set up a git organisation that contains one git repo per deployable, and one git repo per shared library. 
 
 Next is the question of where you store the configuration that manages your environment. Distributing this across all the deployable repos makes for complex release management. The approach recommended with OCD is to set up one git repo per environment which is mapped to one Origin project which is mapped to one Kubernetes namespace. 
 
