@@ -67,7 +67,7 @@ Now we need to push the passphrase into a k8s secret so that the OCD image can u
 
 ```
 # see https://superuser.com/a/1379872/285325
-(passphrase=$(<passphrase); oc create -f - <<"EOF"
+(passphrase=$(<passphrase); oc create -f - <<EOF
 apiVersion: v1
 kind: Secret
 metadata:
