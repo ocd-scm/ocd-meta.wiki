@@ -2,18 +2,30 @@ Starting up openshift on your laptop using Docker For Mac can be a pain as [ther
 
 ### Minishift on MacOS
 
-Note that Safari doesn't like the ssl cert you will have to use Chrome to run the web console. Note that the minishift helm addon is broken with openshift >v3.9.0. And openshift v3.9.0 isn't supporte on latest minishift. So we have to install an older minishift. 
+Note that Safari doesn't like the minishift ssl cert you will have to use Chrome to run the web console. 
 
-First startup does a lot downloads: 
+```brew cask install minishift
+brew install kubernetes-helm
+minishift start --vm-driver virtualbox --cpus 2 --memory 8GB --disk-size 100GB --profile helm211 --openshift-version v3.11.0
+eval $(minishift oc-env)
+minishift addon apply admin-user
+# note this isn’t the system admin user you are told about!
+oc login -u admin -p admin
+oc new-project ocd
+oc create sa tiller
+# in a real-world setup I wouldn't grant till cluster admin I would grant it edit to projects
+oc adm policy add-cluster-role-to-user cluster-admin -z tiller
+# our regular developer user must be able to see teller
+oc create role podreader --verb=get,list,watch --resource=pod -n ocd
+oc adm policy add-role-to-user podreader developer --role-namespace=ocd -n ocd
+# our regular developer user must be able to communicate with tiller
+oc create role portforward --verb=create,get,list,watch --resource=pods/portforward -n ocd
+oc adm policy add-role-to-user portforward developer --role-namespace=ocd -n ocd
+# install tiller
+helm init --service-account tiller --tiller-namespace ocd
+export TILLER_NAMESPACE=ocd
+oc logout
+oc login -u developer -p developer
+```
 
- 1. brew cask install https://raw.githubusercontent.com/Homebrew/homebrew-cask/efe466c35f5e6bd56dad2740b6d55eec2784b14b/Casks/minishift.rb
- 1. minishift addons install --defaults
- 1. minishift addons enable admin-user
- 1. minishift start --vm-driver=virtualbox --profile ocd --cpus=2 --memory=8192 --openshift-version v3.9.0
- 1. git clone https://github.com/minishift/minishift-addons.git
- 1. minishift addons install minishift-addons/add-ons/helm
- 1. minishift addons apply helm
- 1. eval $(minishift oc-env)
- 1. helm init -c
- 1. export HELM_HOST="$(minishift ip):$(oc get svc/tiller -o jsonpath='{.spec.ports[0].nodePort}' -n kube-system --as=system:admin)"
- 1. export MINISHIFT_ADMIN_CONTEXT="default/$(oc config view -o jsonpath='{.contexts[?(@.name=="minishift")].context.cluster}')/system:admin"
+ 
