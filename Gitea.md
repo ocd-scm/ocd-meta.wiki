@@ -1,6 +1,6 @@
 # Gitea On MiniShift
 
-To test git webhooks I use Gitea installed using the approach at https://github.com/wkulhanek/docker-openshift-gitea e.g.
+To test git webhooks you can use Gitea installed using the approach at https://github.com/wkulhanek/docker-openshift-gitea i.e., 
 
 `oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=gitea-demo.yourdomain.com`
 
