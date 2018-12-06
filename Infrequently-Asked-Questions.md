@@ -29,8 +29,10 @@ This might not matter depending on:
  1. Whether your continuous build service supports containers. 
  1. Which languages and frameworks you use and how much they abstract from low-level details
 
-If your build system can use containers then you can run the official s2i images that have the compile tools. [Here is an example](https://gist.github.com/simbo1905/056d193328c81250a54b7c68f8a9e77b) of running `s2i` on ciricleci.com. It is hard to imagine a modern build tool that won't let you use docker to build your code.  If your build service really doesn’t do containers then you can try:
+If your build system can use containers then you can run the official s2i images that have the compile tools. [Here is an example](https://gist.github.com/simbo1905/056d193328c81250a54b7c68f8a9e77b) of running `s2i` on ciricleci.com. It is hard to imagine a modern build tool that won't let you use docker to build your code.  
 
- * Run s2i locally to build and debug in the correct container on your workstation. Annoyingly it only want to build a git remote branch by default. You can can push to a personal repo or branch. As a hack I rename `.git` and build “.” and it will build my local uncommitted files. 
- * Expose your openshift registry to pull the latest release image and use docker volumes to mount your local build into it. In the worst case you can use a local Dockerfile to copy into it.  
+If your build service really doesn’t do containers but you use a high-level language and cross-platform runtime APIs you can simply run your unit tests on the frameworks and VMs provided by your service. You are still going to want to debug locally in the final container particularly to debug how you collect env vars in your code. To do this you can: 
+
+ * Run s2i locally to build and debug in the correct container on your workstation. Annoyingly it only want to build a git remote branch by default. You can can push to a personal repo or branch and run s2i with `--ref` naming your personal branch. As a hack I rename `.git` and build “.” and it will build my local uncommitted files. 
+ * Expose your openshift registry to pull the latest release image and use docker volumes to mount your local build into it.   
  * Run minishift locally and build and test there. Personally, I think that every developer having to run minishift locally isn’t a great option as it’s a bit of a monster and easily broken due to conflicts with normal docker tooling. Probably someone has to run it to bootstrap OCD but IMHO that justifies the headache of setting it up and keeping it alive. 
