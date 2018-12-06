@@ -1,6 +1,6 @@
 ## Introduction
 
-OCD using [helmfile](https://github.com/roboll/helmfile) which supports [mozilla/sops](https://github.com/mozilla/sops) via [helm-secrets](https://github.com/futuresimple/helm-secrets). This means you have two options of how to decrypt secrets: 
+OCD uses [helmfile](https://github.com/roboll/helmfile) which supports [mozilla/sops](https://github.com/mozilla/sops) via [helm-secrets](https://github.com/futuresimple/helm-secrets). This means you have two options of how to decrypt secrets: 
 
  1. Add a secrets section to helmfile such as
 ```# will attempt to decrypt it using helm-secrets plugin
