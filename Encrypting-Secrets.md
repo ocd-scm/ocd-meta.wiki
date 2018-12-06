@@ -19,7 +19,7 @@ Historically we have used git-secret so OCD ships a "prepare" hook script that s
 
 ## Using a GnuPG private key
 
-In order to have OCD decrypt secrets with GPG with either `git-secret` or `mozilla-sops` we first need OCD to have its own GPG public and private key. The private key needs to be secured with a strong passphrase. The private key most be explicitly stored in git at `gpg/ocd-private.key` which is safe as long as we use a strong passphrase. The passphrase we store directly within a Kubernetes secret. 
+In order to have OCD decrypt secrets with GPG with either `git-secret` or `helmsecrets` we first need OCD to have its own GPG public and private key. The private key needs to be secured with a strong passphrase. The private key most be explicitly stored in git at `gpg/ocd-private.key` which is safe as long as we use a strong passphrase. The passphrase we store directly within a Kubernetes secret. 
 
 First, let's generate a strong passphrase to protect the private key. As we are being git driven we do this inside our environment repo:
 
