@@ -2,7 +2,8 @@
 
 Note that Safari doesn't like the minishift ssl cert you will have to use Chrome to run the web console. 
 
-```brew cask install minishift
+```
+brew cask install minishift
 brew install kubernetes-helm
 minishift start --vm-driver virtualbox --cpus 2 --memory 8GB --disk-size 100GB --profile helm211 --openshift-version v3.11.0
 eval $(minishift oc-env)
