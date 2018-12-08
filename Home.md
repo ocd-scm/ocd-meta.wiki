@@ -4,7 +4,7 @@ OCD is an optionated automation toolkit for continuous deployment of application
 
  * Building a tagged container image into the Origin registry automatically when a git tag is applied to the application git repo. 
  * Deploying tagged container images and their configuration automatically when a git tag is applied to the environment git repo.
- * Deploying GPG encrypted secrets and configmaps automatically when a git tag is applied to the environment git repo. 
+ * Deploying secrets and configmaps that are encrypt in git that are automatically decrypted and applied  to the environment git repo when a git tag is applied.
 
 OCD provides webhooks that pattern match on git release events (tag push events or manual releases). It doesn't have any opinions about how you develop code with git, which git server you use, nor which continuous build tool or service you use to automate testing of your code. 
 
