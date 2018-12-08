@@ -8,9 +8,10 @@ PROJECT=$(oc project --short)
 IP=$(oc project | sed 's/.*\/\([0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\).*/\1/g')
 HOSTNAME="http://gitea-${PROJECT}.${IP}.nip.io"
 # run the template setting the route to the current local url
-oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=gitea-demo.yourdomain.com```
+oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=gitea-demo.yourdomain.com
+```
 
-The correct HOSTNAME should be as you will need something like `http://gitea-ocd-builder.192.168.99.100.nip.io/` so the easy thing to do is delete it and recreate it:
+That guesses the correct HOSTNAME as soemthing like `http://gitea-ocd-builder.192.168.99.100.nip.io/`. If it guesses wrong simply run:
 
 ```
 oc delete route/gitea
