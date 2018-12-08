@@ -11,7 +11,7 @@ minishift addon apply admin-user
 oc login -u admin -p admin
 oc new-project ocd
 oc create sa tiller
-# in a real-world setup I wouldn't grant till cluster admin I would grant it edit to projects
+# in a real-world setup I wouldn't grant Tiller cluster admin I would grant it edit other projects
 oc adm policy add-cluster-role-to-user cluster-admin -z tiller
 # our regular developer user must be able to see teller
 oc create role podreader --verb=get,list,watch --resource=pod -n ocd
