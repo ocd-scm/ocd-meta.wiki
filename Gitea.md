@@ -4,7 +4,7 @@ To test git webhooks you can use Gitea installed using the approach at https://g
 
 `oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=gitea-demo.yourdomain.com`
 
-Note that it isn't obvious what the correct HOSTNAME should be as you will need something like `http://gitea-oc-builder.192.168.99.100.nip.io/` so the easy thing to do is delete it and recreate it:
+Note that it isn't obvious what the correct HOSTNAME should be as you will need something like `http://gitea-ocd-builder.192.168.99.100.nip.io/` so the easy thing to do is delete it and recreate it:
 
 ```
 oc delete route/gitea
