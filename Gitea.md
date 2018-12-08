@@ -11,7 +11,7 @@ HOSTNAME="http://gitea-${PROJECT}.${IP}.nip.io"
 oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=gitea-demo.yourdomain.com
 ```
 
-That guesses the correct HOSTNAME as soemthing like `http://gitea-ocd-builder.192.168.99.100.nip.io/`. If it guesses wrong simply run:
+That guesses the correct HOSTNAME as something like `http://gitea-ocd-builder.192.168.99.100.nip.io/`. If it guesses wrong simply run:
 
 ```
 oc delete route/gitea
