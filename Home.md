@@ -8,7 +8,7 @@ OCD is an optionated automation toolkit for continuous deployment of application
 
 OCD provides webhooks that pattern match on git release events (tag push events or manual releases). It doesn't have any opinions about how you develop code with git, which git server you use, nor which continuous build tool or service you use to automate testing of your code. 
 
-Under the bonnet, OCD uses [Helmfile](https://github.com/roboll/helmfile) with some generic charts that are optimised for running 12factor.net style webapps and microservices. Helm and Helmfile are also very good at running databases and other fussy deployments. You can run the OCD scripts on Hemefile hooks along with your own arbitrary scripts on arbitrary Kubernetes distributions supported by Helm.
+Under the bonnet, OCD uses [Helmfile](https://github.com/roboll/helmfile) with some generic charts that are optimised for running 12factor.net style webapps and microservices. Helm and Helmfile are also very good at running databases and other fussy deployments. You can run the OCD scripts on Hemefile hooks along with your own arbitrary scripts to deploy anything you like on arbitrary Kubernetes distributions that support Helm.
 
 The following sections describes what OCD does as user stories.  
 
