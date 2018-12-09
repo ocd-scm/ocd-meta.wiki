@@ -20,3 +20,23 @@ oc get routes
 ```
 
 That will recreate the right default route URL that you can open in chrome. 
+
+If your locally testing Gitea on Minishift you probably want to use a "personal access token" which is a random GUI rather than an ssh key for your git url for push access, e.g.
+
+```
+$ git remote show minishift
+* remote minishift
+  Fetch URL: http://7784f8c5766f9fc074a3d77fb426bc3058abd4a5@gitea-ocd-builder.192.168.99.100.nip.io/simbo190
+5/env-build.git
+  Push  URL: http://7784f8c5766f9fc074a3d77fb426bc3058abd4a5@gitea-ocd-builder.192.168.99.100.nip.io/simbo190
+5/env-build.git
+  HEAD branch: master
+  Remote branch:
+    master tracked
+  Local branch configured for 'git pull':
+    master merges with remote master
+  Local ref configured for 'git push':
+    master pushes to master (up to date)
+```
+
+Then you can `git push minishift master` local changes into Minishift to test your configuration. 
