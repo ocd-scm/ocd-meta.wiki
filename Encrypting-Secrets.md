@@ -56,9 +56,15 @@ You should now test whether the OCD container image can use the passphase to imp
 
 ```
 # run docker
-docker run -it -e passphrase=$(<passphrase) -v $(pwd):$(pwd) -w $(pwd) simonmassey/ocd-environment-webhook:latest /bin/bash
+docker run -it \
+  -e passphrase=$(<passphrase) \
+  -e EXPORT_FINGER=${EXPORT_FINGER} \
+  -v $(pwd):$(pwd) \
+  -w $(pwd) \
+  simonmassey/ocd-environment-webhook:latest \
+  /bin/bash
 # import the secret key from $(pwd) in host
-echo "$passphrase" | gpg --pinentry loopback --import --passphrase-fd 0 gpg/ocd-private.key
+echo "$passphrase" | gpg --pinentry loopback --import --passphrase-fd 0 gpg/$EXPORT_FINGER.prv.key
 # check that the key was imported
 gpg --list-secret-keys
 ```
