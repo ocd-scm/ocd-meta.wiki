@@ -15,8 +15,7 @@ ${OCD_SCRIPTS_PATH}/ocd-decrypt-secrets.sh
 ```
 
 If you are decrypting your secrets in `ocd-pre-apply-hook` you should consider calling `${OCD_SCRIPTS_PATH}/ocd-delete-secrets.sh` from `ocd-post-apply-hook` to delete them after each use. 
-
-Historically we have used git-secret so OCD ships a "prepare" hook script that scans for and attempts to GnuPG decrypt any `*.secret` files created by `git-secret`. 
+ 
 
 `git-secret` only supports GnuPG encryption but `mozilla/sops` supports GnuPG and additional key vaults. If you would like to use GnuPG with either you will need to import a GnuPG private key. This document covers how to import a passphrase protected GnuPG key into your image for use with any encryption technique including `git-secret` and `mozilla/sops`. 
 
