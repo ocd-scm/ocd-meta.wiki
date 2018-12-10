@@ -45,8 +45,10 @@ Now you need can export both the public and private key using the email you prov
 
 ```
 mkdir gpg
-gpg --export -a ocd.test@local.host > gpg/ocd-public.key && git add gpg/ocd-public.key
-gpg --export-secret-key -a ocd.test@local.host > gpg/ocd-private.key && git add gpg/ocd-private.key
+EXPORT_EMAIL=ocd.test@local.host
+EXPORT_FINGER=$(gpg --list-secret-key --with-colons $EXPORT_EMAIL | awk -F':' '$1=="fpr"{print $10}' | head -1)
+gpg --export-secret-key -a $EXPORT_EMAIL > gpg/$EXPORT_FINGER.prv.key && git add gpg/$EXPORT_FINGER.prv.key
+gpg --export -a $EXPORT_EMAIL > gpg/$EXPORT_FINGER.pub.key && git add gpg/$EXPORT_FINGER.pub.key
 git commit
 ```
 
