@@ -1,17 +1,20 @@
 ## Introduction
 
-OCD uses [helmfile](https://github.com/roboll/helmfile) which supports [mozilla/sops](https://github.com/mozilla/sops) via [helm-secrets](https://github.com/futuresimple/helm-secrets). This means you have two options of how to decrypt secrets: 
+OCD uses [helmfile](https://github.com/roboll/helmfile) which supports [mozilla/sops](https://github.com/mozilla/sops) via [helm-secrets](https://github.com/futuresimple/helm-secrets). This means you have two alternative options of how to decrypt secrets: 
 
- 1. Add a secrets section to helmfile such as
+ 1. Use [helm-secrets](https://github.com/futuresimple/helm-secrets) to encrypt your yaml and add a secrets section to helmfile such as
 ```# will attempt to decrypt it using helm-secrets plugin
     secrets:
       - vault_secret.yaml
 ```
- 2. Use a "prepare" script to decrypt your secret files that are referenced using a ragular value e.g. use [git-secret](http://git-secret.io) to protect a values file
+ 2. Use [git-secret](http://git-secret.io) to encrypt your yaml decrypt them using `${OCD_SCRIPTS_PATH}/ocd-prepare-hook.sh` that you must call manually from `ocd-pre-apply-hook`.
 ```
-    values:
-    - "not-in-git-checkout-must-run-prepare-hook.yaml"
+#!/bin/bash
+# run the defaults that will try to gpg decrypt any *.secret files it finds
+${OCD_SCRIPTS_PATH}/ocd-decrypt-secrets.sh
 ```
+
+If you are decrypting your secrets in `ocd-pre-apply-hook` you should consider calling `${OCD_SCRIPTS_PATH}/ocd-delete-secrets.sh` from `ocd-post-apply-hook` to delete them after each use. 
 
 Historically we have used git-secret so OCD ships a "prepare" hook script that scans for and attempts to GnuPG decrypt any `*.secret` files created by `git-secret`. 
 
