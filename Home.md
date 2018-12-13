@@ -18,7 +18,7 @@ OCD implements this story for building:
 
 ```
 Given a developer wants to create a release of an application 
-When they create a release tag $TAG of the code that matches a regular expression
+When they create a release $TAG of the code that matches a regular expression
 Then an OCD webhook will trigger and run an s2i build
 And will apply $TAG to the built container image within the registry
 ```
@@ -26,8 +26,6 @@ And will apply $TAG to the built container image within the registry
 See the [ocd-builder](https://github.com/ocd-scm/ocd-builder/blob/master/README.md) repo.
 
 The [s2i documentation](https://github.com/openshift/source-to-image/blob/master/README.md) has details of how to use official, community, or homemade s2i images to compile your application code. See the [infrequently asked questions](https://github.com/ocd-scm/ocd-meta/wiki/Infrequently-Asked-Questions) as to why s2i is preferred over a Dockerfile. 
-
-Note that some teams might want to release automatically on merge of a PR to a branch. You can automate applying the tag using a githook. 
 
 ## Deploying
 
