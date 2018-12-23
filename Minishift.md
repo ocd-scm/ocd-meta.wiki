@@ -10,6 +10,7 @@ eval $(minishift oc-env)
 minishift addon apply admin-user
 # note this isn’t the system admin user you are told about!
 oc login -u admin -p admin
+# N.B: change this project in the next line to tiller-namespace since that is default used by Helmfile
 oc new-project ocd
 oc create sa tiller
 # in a real-world setup I wouldn't grant Tiller cluster admin I would grant it edit other projects
