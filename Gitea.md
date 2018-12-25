@@ -3,6 +3,8 @@
 To test git webhooks you can use Gitea installed using the approach at https://github.com/wkulhanek/docker-openshift-gitea i.e., 
 
 ```
+# [OPTIONAL] install into its own project
+oc new-project gitea
 # compute the minishift nip.io url that will point to your local minishift
 PROJECT=$(oc project --short)
 MINISHIFT_IP=$(oc project | sed 's/.*\/\([0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\).*/\1/g')
@@ -26,10 +28,8 @@ If your locally testing Gitea on Minishift you probably want to use a "personal 
 ```
 $ git remote show minishift
 * remote minishift
-  Fetch URL: http://7784f8c5766f9fc074a3d77fb426bc3058abd4a5@gitea-ocd-builder.192.168.99.100.nip.io/simbo190
-5/env-build.git
-  Push  URL: http://7784f8c5766f9fc074a3d77fb426bc3058abd4a5@gitea-ocd-builder.192.168.99.100.nip.io/simbo190
-5/env-build.git
+  Fetch URL: http://ffdbaa5f8689920e9389ad321760a65f0ead6d91@gitea-gitea.192.168.99.100.nip.io/simbo1905/env-build.git
+  Push  URL: http://ffdbaa5f8689920e9389ad321760a65f0ead6d91@gitea-gitea.192.168.99.100.nip.io/simbo1905/env-build.git
   HEAD branch: master
   Remote branch:
     master tracked
