@@ -6,7 +6,7 @@ Next is the question of where you store the configuration that manages your envi
 
 Why not one repo for config and a branch per environment? Because configuration such as database passwords doesn't move between environments. So branches don't help with configuration management. Git security is per repo not per branch. OCD uses `git secret` that is used to encrypt sensitive configuration and that applies per repo security. This means that OCD goes with a repo per environment which favours secuirty of the convience of being able to easily compare two environments with a single git command. 
 
-### Where’s the OCD Jenkins/alternative?
+### Where’s the OCD Jenkins/pipeline/alternative?
 
 It’s the philosophy of OCD that there isn’t a single “CI+CD” that fits everyone. Using a “CI” that best integrates into your agile tools to track your work is optimal. Using a “CD” that runs from git and automates syncing k8s from git is optimal. You can mix and match and not have to compromise on a “one stop” solution that doesn’t quite fit exactly your ways of working.
 
@@ -17,6 +17,8 @@ OCD is about continuous delivery of code you tag in git. You are free to use wha
 Using a Dockerfile is an antipattern. It makes security patching framework code harder.  With `s2i` there is a clean separation of "the application code" and "the frameworks" that run it. Better yet you can bump the version of the frameworks that are running the code without making any changes to the application git repo. 
 
 By way of example at uniqkey.eu there is a slack reminder to check for new patched versions of the latest php and node.js s2i images. A slackbot sees the reminder and checks what's available against whats in the openshift cluster. It output to the slack channel the upgrade commands. By applying the update once all the applications that are built using that image are automatically rebuilt immediately. No coordination is needed to code review changing a Docker file in each repo. 
+
+For a full list of the advantages of `s2i` builds over `Dockerfile` builds see the [upstream documentation](https://docs.openshift.com/container-platform/3.11/architecture/core_concepts/builds_and_image_streams.html#source-build)
 
 ### Given that using a Dockerfile is an anti-pattern why do some of your repos have them? 
 
