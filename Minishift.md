@@ -14,7 +14,7 @@ oc new-project tiller-namespace
 oc create sa tiller
 # in a real-world setup I wouldn't grant Tiller cluster admin I would grant it edit other projects
 oc adm policy add-cluster-role-to-user cluster-admin -z tiller
-# our regular developer user must be able to see tiller
+# our regular developer user must be able to see teller
 oc create role podreader --verb=get,list,watch --resource=pod -n tiller-namespace
 oc adm policy add-role-to-user podreader developer --role-namespace=tiller-namespace -n tiller-namespace
 # our regular developer user must be able to communicate with tiller
