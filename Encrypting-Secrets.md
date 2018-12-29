@@ -3,21 +3,30 @@
 OCD uses [helmfile](https://github.com/roboll/helmfile) which supports [mozilla/sops](https://github.com/mozilla/sops) via [helm-secrets](https://github.com/futuresimple/helm-secrets). This means you have two alternative options of how to decrypt secrets: 
 
  1. Use [helm-secrets](https://github.com/futuresimple/helm-secrets) to encrypt your yaml and add a secrets section to helmfile such as
-```# will attempt to decrypt it using helm-secrets plugin
+```
+    # will attempt to decrypt it using helm-secrets plugin
     secrets:
       - vault_secret.yaml
 ```
- 2. Use [git-secret](http://git-secret.io) to encrypt your yaml decrypt them using `${OCD_SCRIPTS_PATH}/ocd-prepare-hook.sh` that you must call manually from `ocd-pre-apply-hook`.
+ 2. Use [git-secret](http://git-secret.io) to encrypt your yaml and then decrypt them using `${OCD_SCRIPTS_PATH}/ocd-prepare-hook.sh` that you must call manually from `ocd-pre-apply-hook` with 
 ```
 #!/bin/bash
 # run the defaults that will try to gpg decrypt any *.secret files it finds
 ${OCD_SCRIPTS_PATH}/ocd-decrypt-secrets.sh
 ```
 
+Note that with `git-secret` you don't add a secrets section to your `helmfile.yaml` instead you add a regular values file such as
+```
+    values:
+      - "values.yaml"
+```
+That file must be in the `.gitignore` list and an encrypted version such as `values.yaml.secret` is held within the git repo. 
+
+
 If you are decrypting your secrets in `ocd-pre-apply-hook` you should consider calling `${OCD_SCRIPTS_PATH}/ocd-delete-secrets.sh` from `ocd-post-apply-hook` to delete them after each use. 
  
 
-`git-secret` only supports GnuPG encryption but `mozilla/sops` supports GnuPG and additional key vaults. If you would like to use GnuPG with either you will need to import a GnuPG private key. This document covers how to import a passphrase protected GnuPG key into your image for use with any encryption technique including `git-secret` and `mozilla/sops`. 
+`git-secret` only supports GnuPG encryption but `helm-secrets` supports GnuPG and additional key vaults. If you would like to use GnuPG with either `git-secret` or `helm-secrets` you will need to import a GnuPG private key. This document covers how to import a passphrase protected GnuPG key into your image below. 
 
 ## Using a GnuPG private key
 
