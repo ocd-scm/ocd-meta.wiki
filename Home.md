@@ -1,6 +1,6 @@
 # OCD Overview
 
-OCD is an optionated automation toolkit for continuous deployment of applications and configuration onto [Origin Community Distribution of Kubernetes "OKD"](https://www.okd.io) and it's commercial derivatives. It targets full automation of:
+OCD is an flexible automation toolkit for continuous deployment of applications and configuration onto [Origin Community Distribution of Kubernetes "OKD"](https://www.okd.io) and it's commercial derivatives. It targets full automation of:
 
  * Building a tagged container image into the Origin registry automatically when a git tag is applied to the application git repo. 
  * Deploying tagged container images and their configuration automatically when a git tag is applied to the environment git repo.
