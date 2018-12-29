@@ -10,22 +10,22 @@ eval $(minishift oc-env)
 minishift addon apply admin-user
 # note this isn’t the system admin user you are told about!
 oc login -u admin -p admin
-# N.B: change this project in the next line to tiller-namespace since that is default used by Helmfile
-oc new-project ocd
+oc new-project tiller-namespace
 oc create sa tiller
+# our tiller user must be able look at configmaps
+oc create role configmapper --verb=create,get,list,watch --resource=configmaps -n tiller-namespace
+oc adm policy add-role-to-user configmapper system:serviceaccount:tiller-namespace:tiller --role-namespace=tiller-namespace -n tiller-namespace
 # in a real-world setup I wouldn't grant Tiller cluster admin I would grant it edit other projects
 oc adm policy add-cluster-role-to-user cluster-admin -z tiller
-# our regular developer user must be able to see teller
-oc create role podreader --verb=get,list,watch --resource=pod -n ocd
-oc adm policy add-role-to-user podreader developer --role-namespace=ocd -n ocd
+# our regular developer user must be able to see tiller
+oc create role podreader --verb=get,list,watch --resource=pod -n tiller-namespace
+oc adm policy add-role-to-user podreader developer --role-namespace=tiller-namespace -n tiller-namespace
 # our regular developer user must be able to communicate with tiller
-oc create role portforward --verb=create,get,list,watch --resource=pods/portforward -n ocd
-oc adm policy add-role-to-user portforward developer --role-namespace=ocd -n ocd
+oc create role portforward --verb=create,get,list,watch --resource=pods/portforward -n tiller-namespace
+oc adm policy add-role-to-user portforward developer --role-namespace=tiller-namespace -n tiller-namespace
 # install tiller
-helm init --service-account tiller --tiller-namespace ocd
-export TILLER_NAMESPACE=ocd
+helm init --service-account tiller --tiller-namespace tiller-namespace
+export TILLER_NAMESPACE=tiller-namespace
 oc logout
 oc login -u developer -p developer
 ```
-
- 
