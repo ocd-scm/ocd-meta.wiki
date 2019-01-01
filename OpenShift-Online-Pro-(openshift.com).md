@@ -53,3 +53,5 @@ curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz 
 It will guess some defaults (such as installing into the local project). You will need to tell it the openshift user and password that can talk to tiller as well as the git repo url. If you have a private repo you may want to use a SSH URL for git else generate a personal access token e.g.:
 
 `https://8e35357xxxx6a9097xxxxxf5cd65xxxxxxe@github.com/your-project/env-your-eng.git`
+
+If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). 
