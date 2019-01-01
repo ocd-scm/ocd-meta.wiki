@@ -81,6 +81,8 @@ gpg --list-secret-keys
 
 The import command should report "secret keys imported: 1" and the list secret keys command should show that gpg keyring holds the imported private key. If not check for cut-and-paste errors that the passphrase of the key doesn't match the text file on disk. 
 
+### Load The GPG Private Key Passphrase
+
 Finally we need to push the passphrase into a k8s secret so that the OCD image can use it: 
 
 ```
