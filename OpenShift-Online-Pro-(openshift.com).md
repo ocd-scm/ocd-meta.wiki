@@ -14,13 +14,19 @@ You also need a git repo to host the configuration. We recommend a repo per envi
 * `env-your-staging`
 * `env-your-live`
 
-## Installation
+## 1. Install Tiller
 
 First, make sure that you download a compatible version of helm (we currently run v2.11.0), and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). 
 
 ```
 oc project your-eng
 curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
+```
+
+Ensure that the created `tiller` user had `edit` ability to create objects:
+
+```
+oc adm policy add-role-to-user edit -z tiller
 ```
 
 Ensure that you set the TILLER_NAMESPACE to be the same location and initialize helm:
@@ -32,3 +38,14 @@ helm version
 ```
 
 You may want to add TILLER_NAMESPACE to your bash profile. 
+
+## 2. Initialize The Engineering Environment
+
+Install the webhook into the engineering 
+
+```
+cd /tmp
+curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-0.2.0 \
+&& ./wizard.sh
+```
