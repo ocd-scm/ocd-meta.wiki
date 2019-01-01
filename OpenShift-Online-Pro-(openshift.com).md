@@ -41,7 +41,7 @@ You may want to add TILLER_NAMESPACE to your bash profile.
 
 ## 2. Initialize The Engineering Environment
 
-Install the webhook into the engineering 
+Install the webhook into the engineering by running the wizard script: 
 
 ```
 cd /tmp
@@ -49,3 +49,7 @@ curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz 
 && cd ocd-environment-webhook-0.2.0 \
 && ./wizard.sh
 ```
+
+It will guess some defaults (such as installing into the local project). You will need to tell it the openshift user and password that can talk to tiller as well as the git repo url. If you have a private repo you may want to use a SSH URL for git else generate a personal access token e.g.:
+
+`https://8e35357xxxx6a9097xxxxxf5cd65xxxxxxe@github.com/your-project/env-your-eng.git`
