@@ -1,10 +1,34 @@
 # Overview
 
-These instructions cover setting up on http://openshift.com. You will need some separate openshift accounts to run Tiller (the Helm server component), the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for multiple free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
+These instructions cover setting up on http://openshift.com. You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
 
 All projects on the shared openshift clusters must have unique names. These instructions assume that "you-" is the prefix you add to your projects and that you start out with three: 
 
 * `you-eng` - The engineering environment. This will hold tiller, the openshift builds and optionally the slackbot
 * `you-staging` - The staging environment. This is where pre-live testing of code and configuration occurs. 
-* `you-live` - The live environment. This is production environment. 
+* `you-live` - The live environment. This is the production environment. 
 
+You also need a git repo to host the configuration. We recommend a repo per environment, e.g:
+
+* `env-you-eng`
+* `env-you-staging`
+* `env-you-live`
+
+## Installation
+
+First, make sure that you are running a compatible version of helm, and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). 
+
+```
+oc project you-eng
+curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
+```
+
+Ensure that you set the TILLER_NAMESPACE to be the same location and initialize helm:
+
+```
+export TILLER_NAMESPACE=$(oc project --short)
+helm init --client-only
+helm version
+```
+
+You may want to add TILLER_NAMESPACE to your bash profile. 
