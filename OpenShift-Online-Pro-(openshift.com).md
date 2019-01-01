@@ -16,7 +16,7 @@ You also need a git repo to host the configuration. We recommend a repo per envi
 
 ## Installation
 
-First, make sure that you are running a compatible version of helm, and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). 
+First, make sure that you download a compatible version of helm (we currently run v2.11.0), and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). 
 
 ```
 oc project your-eng
