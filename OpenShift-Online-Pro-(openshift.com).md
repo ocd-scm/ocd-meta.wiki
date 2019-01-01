@@ -2,7 +2,7 @@
 
 These instructions cover setting up on http://openshift.com. You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
 
-All projects on the shared openshift clusters must have unique names. These instructions assume that "you-" is the prefix you add to your projects and that you start out with three: 
+All projects on the shared openshift clusters must have unique names. These instructions assume that "you-" is the prefix you add to your projects. You should use your own meaningful prefix. We will also assume that you start out with three projects but you can have any number: 
 
 * `you-eng` - The engineering environment. This will hold tiller, the openshift builds and optionally the slackbot
 * `you-staging` - The staging environment. This is where pre-live testing of code and configuration occurs. 
@@ -26,7 +26,7 @@ curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/insta
 Ensure that you set the TILLER_NAMESPACE to be the same location and initialize helm:
 
 ```
-export TILLER_NAMESPACE=$(oc project --short)
+export TILLER_NAMESPACE=you-eng
 helm init --client-only
 helm version
 ```
