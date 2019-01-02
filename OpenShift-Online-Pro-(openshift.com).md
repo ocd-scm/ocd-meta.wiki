@@ -14,7 +14,7 @@ You also need a git repo to host the configuration. We recommend a repo per envi
 * `env-your-staging`
 * `env-your-live`
 
-You now need to edit the membership of those projects and give the login(s) that you will run the OCD webhook (and optionally the slackbot) "Edit" access to the projects. Ideally you would use a login per environment and a seperate login for the slackbot. 
+You now need to "View Membership" and then "Edit Membership" of those projects and give the login(s) that you will run the OCD webhook (and optionally the slackbot) the "Edit" role. Ideally, you would use a login per environment and a separate login for the slackbot. 
 
 ## 1. Install Tiller
 
