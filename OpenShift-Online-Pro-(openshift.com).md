@@ -164,4 +164,6 @@ $ oc get dc/webhook-realworld-react-redux  -o yaml | grep -A 1 WEBHOOK_SECRET
           value: 2lqH2Erp3E
 ```
 
-Now in your fork of the `react-redux-realworld-example-app` configure a GitHub webhook release event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-builder`: 
+Now in your fork of the `react-redux-realworld-example-app` configure a GitHub webhook release event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-builder`:
+
+![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-webhook-react-redux-realworld-github.png) 
