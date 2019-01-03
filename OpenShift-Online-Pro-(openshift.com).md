@@ -4,36 +4,35 @@ These instructions cover setting up on http://openshift.com. You will need some 
 
 ## 0. Setup Logins, Projects, And Git Reps
 
-All projects on the shared openshift clusters must have unique names. These instructions assume that "your-" is the prefix you add to your projects. You should use your own meaningful prefix. We will also assume that you start out with three projects but you can have any number: 
+All projects on the shared openshift clusters must have unique names. These instructions assume that "your-" is the prefix you add to your projects. You should use your own meaningful prefix such as your company name. We will also assume that you start out with three projects: 
 
-* `your-eng` - The engineering environment. This will hold tiller, the openshift builds and optionally the slackbot
+* `your-eng` - The engineering environment. This will hold tiller, the openshift builds and optionally the slackbot.
 * `your-staging` - The staging environment. This is where pre-live testing of code and configuration occurs. 
 * `your-live` - The live environment. This is the production environment. 
 
-You also need a git repo to host the configuration. We recommend a repo per environment, e.g:
+You also need a git repo to host the Helmfile configuration that you install into each environment. We recommend a repo per environment, e.g:
 
 * `env-your-eng`
 * `env-your-staging`
 * `env-your-live`
 
-You now need to "View Membership" and then "Edit Membership" of those projects and give the login(s) that you will run the OCD webhook (and optionally the slackbot) the "Edit" role. Ideally, you would use a login per environment and a separate login for the slackbot. 
+You now need to grant the login that you will use for the OCD webhook the "Edit" role on your project. Ideally, you would use a login per environment (one each for eng, staging and live) and a separate login for the slackbot. "View Membership" and then "Edit Membership" of those projects and give the login(s) that you will run the 
 
 ## 1. Install Tiller
 
-First, make sure that you download a compatible version of helm (we currently run v2.11.0), and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). 
+First, make sure that you download a compatible version of helm (we currently run v2.11.0), and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). Here is a shortcut to do that don't forget to change the project name to your company prefix: 
 
 ```
-oc project your-eng
-curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
+oc project your-eng && curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
 ```
 
-Ensure that the created `tiller` user had `edit` ability to create objects:
+Ensure that the created `tiller` user has `edit` ability to create objects in all of the environments:
 
 ```
 oc adm policy add-role-to-user edit -z tiller
 ```
 
-Ensure that you set the TILLER_NAMESPACE to be the same location and initialize helm:
+Ensure that you set the TILLER_NAMESPACE to be the same location and initialize helm (don't forget to change `your-` to be your company prefix):
 
 ```
 export TILLER_NAMESPACE=your-eng
@@ -41,11 +40,11 @@ helm init --client-only
 helm version
 ```
 
-You may want to add TILLER_NAMESPACE to your bash profile. 
+You may want to set the `TILLER_NAMESPACE` via your bash profile. 
 
 ## 2. Initialize The Engineering Environment
 
-Install the webhook into the engineering by running the wizard script: 
+The `ocd-environment-webhook` chart installs a git webhook receiver that syncs a set of Helmfiles within git into an openshift project. We install the environment webhook into the engineering environment by running the wizard script: 
 
 ```
 cd /tmp
@@ -54,7 +53,7 @@ curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz 
 && ./wizard.sh
 ```
 
-The wizard will guess some defaults (such as installing into the local project) but let you override them. You need three key pieces of information: 
+The wizard will guess some defaults but let you override them. You need three key pieces of information: 
 
 1. The openshift.com username to issue helm commands with. See step 0 above to "Edit Membership" of your project to add this account. 
 2. The password for the username.
@@ -72,7 +71,7 @@ your-eng-ocd-credentials  	1       	Wed Jan  2 21:39:32 2019	DEPLOYED	ocd-secret
 your-eng-ocd-webhook      	2       	Thu Jan  3 07:34:18 2019	DEPLOYED	ocd-environment-webhook-1.0.0	           	your-eng
 ```
 
-Two releases have been installed. The chart type of the first release is an `ocd-secret` chart. This is simply a kubernetes secret holding the openshift login details you provided to the wizard. The second instance is of type `ocd-environment-webhook` instance. We will point a GitHub webhook from the `env-your-eng` at this release to have it sync a Helmfile within git into the project using the openshift login details. 
+Two releases have been installed. The chart type of the first release is an `ocd-secret` chart. This is simply a kubernetes secret holding the openshift login details you provided to the wizard. The second instance is of type `ocd-environment-webhook` instance. We will point a GitHub webhook from the `env-your-eng` at this application. When a GitHub webhook event fires into this application it will use the secret details to connect to Helm Tiller and have it install the Helmfile within the git repo. 
 
 ## 3. Setup Up The Demo Build Infrastructure
 
