@@ -164,6 +164,16 @@ $ oc get dc/webhook-realworld-react-redux  -o yaml | grep -A 1 WEBHOOK_SECRET
           value: 2lqH2Erp3E
 ```
 
-Now in your fork of the `react-redux-realworld-example-app` configure a GitHub webhook release event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-builder`:
+Now in your fork of `react-redux-realworld-example-app` configure a GitHub webhook release event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-builder`:
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-webhook-react-redux-realworld-github.png) 
+
+You can now tail the logs of the webhook in one terminal to watch it respond to the GitHub release event: 
+
+```
+oc logs $(oc get pods | awk '$1~/webhook-realworld-react-redux.*/{print $1}') -f
+```
+
+You can use the `hub` command-line tool to make a GitHub release of your fork of `react-redux-realworld-example-app`. Alternatively, use the GitHub web interface by going to "<code>" then "releases" and click the button "Draft New Release" and make one that matches the regex of the webhook. In the demo env the regex is `v.*` so lets create a release `v0.0.1-SNAPSHOT`:
+
+![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-react-redux-release-github.png)  
