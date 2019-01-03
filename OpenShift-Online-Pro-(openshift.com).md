@@ -2,7 +2,7 @@
 
 These instructions cover setting up on http://openshift.com. You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
 
-## 0. Setup Logins, Projects, And Git Reps
+## 0. Setup Logins, Projects, and Git Reps
 
 All projects on the shared openshift clusters must have unique names. These instructions assume that "your-" is the prefix you add to your projects. You should use your own meaningful prefix such as your company name. We will also assume that you start out with three openshift projects that will be three separate kubernetes namespaces: 
 
