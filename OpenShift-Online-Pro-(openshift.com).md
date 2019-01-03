@@ -1,6 +1,8 @@
+## Overview 
+
 These instructions cover setting up on http://openshift.com. You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
 
-# 0. Setup Logins, Projects, And Git Reps
+## 0. Setup Logins, Projects, And Git Reps
 
 All projects on the shared openshift clusters must have unique names. These instructions assume that "your-" is the prefix you add to your projects. You should use your own meaningful prefix. We will also assume that you start out with three projects but you can have any number: 
 
@@ -54,21 +56,29 @@ curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz 
 
 The wizard will guess some defaults (such as installing into the local project) but let you override them. You need three key pieces of information: 
 
-1. The openshift.com username who can 
+1. The openshift.com username to issue helm commands with. See step 0 above to "Edit Membership" of your project to add this account. 
+2. The password for the username.
+3. The GIT URL of your Git repo `env-your-eng` 
 
-. You will need to tell it the openshift user and password that can talk to tiller as well as the git repo URL. If you have a private repo you may want to use an SSH URL for git else generate a personal access token e.g.:
+If you have a private repo you may want to use an SSH URL for git else generate a personal access token e.g.:
 
 `https://8e35357xxxx6a9097xxxxxf5cd65xxxxxxe@github.com/your-project/env-your-eng.git`
 
-To check that it installed okay have helm list the charts that the 
+Once the wizard has run check what it has installed:
 
-If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). The demo configuration decrypts a piece of build configuration so you will need to generate a key passphrase if you want to use the demo application in the next step. 
+```
+NAME                         	REVISION	UPDATED                 	STATUS  	CHART                        	APP VERSION	NAMESPACE  
+your-eng-ocd-credentials  	1       	Wed Jan  2 21:39:32 2019	DEPLOYED	ocd-secret-1.0.0             	           	your-eng
+your-eng-ocd-webhook      	2       	Thu Jan  3 07:34:18 2019	DEPLOYED	ocd-environment-webhook-1.0.0	           	your-eng
+```
 
-## 3. Build The Demo Application
+Two releases have been installed. The chart type of the first release is an `ocd-secret` chart. This is simply a kubernetes secret holding the openshift login details you provided to the wizard. The second instance is of type `ocd-environment-webhook` instance. We will point a GitHub webhook from the `env-your-eng` at this release to have it sync a Helmfile within git into the project using the openshift login details. 
+
+## 3. Setup Up The Demo Build Infrastructure
 
 First fork the demo application repo [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). You want to create your own fork as in the demo a webhook event of a release in the repo will build a container image with the same tag. Later on, we will demo promoting the image with the release tag through the environments. 
 
-Next we want to import the demo environment configuration from [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to grab the latest zip file: 
+Next we want to import the demo build environment configuration from [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to grab the latest zip file: 
 
 ```
 cd env-your-eng
@@ -76,5 +86,7 @@ wget https://github.com/ocd-scm/ocd-demo-env-build/archive/v1.0.0-M1.tar.gz && t
 ```
 
 Now edit `./realworld-react-redux/helmfile.yaml` and replace my get URL and name to match yours at [line 28](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L28) and [line 36](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L36). 
+
+If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the demo application I will 
 
 Before you push up the changes to your environment we want to set a webhook on your `env-your-eng` that will hit your `ocd-environment-webhook` that you installed in step 2 above. 
