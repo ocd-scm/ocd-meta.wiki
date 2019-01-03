@@ -4,9 +4,9 @@ These instructions cover setting up on http://openshift.com. You will need some 
 
 ## 0. Setup Logins, Projects, And Git Reps
 
-All projects on the shared openshift clusters must have unique names. These instructions assume that "your-" is the prefix you add to your projects. You should use your own meaningful prefix such as your company name. We will also assume that you start out with three projects: 
+All projects on the shared openshift clusters must have unique names. These instructions assume that "your-" is the prefix you add to your projects. You should use your own meaningful prefix such as your company name. We will also assume that you start out with three openshift projects that will be three separate kubernetes namespaces: 
 
-* `your-eng` - The engineering environment. This will hold tiller, the openshift builds and optionally the slackbot.
+* `your-eng` - The engineering environment. This will hold Tiller the Helm server component, all the container image build configs, and optionally the slackbot.
 * `your-staging` - The staging environment. This is where pre-live testing of code and configuration occurs. 
 * `your-live` - The live environment. This is the production environment. 
 
@@ -16,7 +16,7 @@ You also need a git repo to host the Helmfile configuration that you install int
 * `env-your-staging`
 * `env-your-live`
 
-You now need to grant the login that you will use for the OCD webhook the "Edit" role on your project. Ideally, you would use a login per environment (one each for eng, staging and live) and a separate login for the slackbot. "View Membership" and then "Edit Membership" of those projects and give the login(s) that you will run the 
+You now need to grant the login that you will use for the OCD webhook the "View" role on your project. Ideally, you would use a login per environment (one each for eng, staging and live) and a separate login for the slackbot. "View Membership" and then "Edit Membership" of those projects and give the login(s) that you will run the 
 
 ## 1. Install Tiller
 
@@ -55,9 +55,9 @@ curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz 
 
 The wizard will guess some defaults but let you override them. You need three key pieces of information: 
 
-1. The openshift.com username to issue helm commands with. See step 0 above to "Edit Membership" of your project to add this account. 
-2. The password for the username.
-3. The GIT URL of your Git repo `env-your-eng` 
+1. The openshift.com username. See step 0 above to "Edit Membership" of your project to add this account. 
+2. The password for the username. This is so that the webhook can log in to openshift and talk to helm tiller. 
+3. The GIT URL of your `env-your-eng` it repo. This is where you put your Helmfile configuration that is deployed by the environment webhook. 
 
 If you have a private repo you may want to use an SSH URL for git else generate a personal access token e.g.:
 
@@ -71,11 +71,11 @@ your-eng-ocd-credentials  	1       	Wed Jan  2 21:39:32 2019	DEPLOYED	ocd-secret
 your-eng-ocd-webhook      	2       	Thu Jan  3 07:34:18 2019	DEPLOYED	ocd-environment-webhook-1.0.0	           	your-eng
 ```
 
-Two releases have been installed. The chart type of the first release is an `ocd-secret` chart. This is simply a kubernetes secret holding the openshift login details you provided to the wizard. The second instance is of type `ocd-environment-webhook` instance. We will point a GitHub webhook from the `env-your-eng` at this application. When a GitHub webhook event fires into this application it will use the secret details to connect to Helm Tiller and have it install the Helmfile within the git repo. 
+Two releases have been installed. The chart type of the first release is an `ocd-secret` chart. This is simply a kubernetes secret holding the openshift login details you provided to the wizard. The second instance is of type `ocd-environment-webhook` instance. We will point a GitHub webhook from the `env-your-eng` at this application. When a GitHub webhook event fires from the `env-your-eng` repo into this application it will use the secret details to connect to Helm Tiller and have it install the Helmfile from git. 
 
 ## 3. Setup Up The Demo Build Infrastructure
 
-First fork the demo application repo [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). You want to create your own fork as in the demo a webhook event of a release in the repo will build a container image with the same tag. Later on, we will demo promoting the image with the release tag through the environments. 
+First fork the demo application repo [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). You want to create your own fork as you need to configure a webhook to fire at openshift. Later on, we will demo promoting the image with the release tag through the environments. 
 
 Next we want to import the demo build environment configuration from [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to grab the latest zip file: 
 
@@ -86,6 +86,82 @@ wget https://github.com/ocd-scm/ocd-demo-env-build/archive/v1.0.0-M1.tar.gz && t
 
 Now edit `./realworld-react-redux/helmfile.yaml` and replace my get URL and name to match yours at [line 28](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L28) and [line 36](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L36). 
 
-If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the demo application I will 
+If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the demo application you can go ahead and load the passphrase for the demo application with: 
 
-Before you push up the changes to your environment we want to set a webhook on your `env-your-eng` that will hit your `ocd-environment-webhook` that you installed in step 2 above. 
+```
+oc create -f - <<EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: openshift-passphrase
+stringData:
+  passphrase: 026Kwzeu+8OyC6VyfWJM
+EOF
+)
+``` 
+
+Before you push up the changes into git lets configure GitHub to fire a push event at our environment webhook. You can look up the hostname with: 
+
+```
+$ oc get route/ocd-environment
+NAME              HOST/PORT                                                          PATH      SERVICES                  PORT      TERMINATION   WILDCARD
+ocd-environment   ocd-environment-uniqkey-eng.e4ff.pro-eu-west-1.openshiftapps.com             ocd-environment-webhook   <all>                   None
+```
+
+You also need the generated webhook secret that you can lookup with:
+
+```
+$ oc get dc/ocd-environment-webhook -o yaml | grep -A 1 WEBHOOK_SECRET
+        - name: WEBHOOK_SECRET
+          value: pWTfwHDDw6
+```
+
+Now in the `env-your-eng` GitHub settings configure a default GitHub webhook event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-environment-webhook`: 
+
+![](https://ocd-scm.github.io/ocd-meta/imgs/env-your-eng-github-webhook.png) 
+
+To see the webhook handler run you can tail its logs: 
+
+```
+oc logs $(oc get pods | awk '$1~/ocd-environment-webhook.*/{print $1}') -f
+```
+
+In another terminal if you commit and push your changes to `env-your-eng` you should see the webhook run: 
+
+```
+cd env-your-eng
+git add *
+git commit -m "initial commit"
+git push
+```
+
+It should check out the Hemlfile from the git repo and run it. This will install three additional charts: 
+
+```
+$ helm list
+NAME                         	REVISION	UPDATED                 	STATUS  	CHART                        	APP VERSION	NAMESPACE  
+ocd-builder-credentials      	1       	Thu Jan  3 20:19:06 2019	DEPLOYED	ocd-secret-1.0.0             	           	uniqkey-eng
+realworld-react-redux        	2       	Thu Jan  3 21:12:19 2019	DEPLOYED	ocd-builder-1.0.0            	           	uniqkey-eng
+realworld-react-redux-webhook	1       	Thu Jan  3 20:19:06 2019	DEPLOYED	ocd-builder-webhook-1.0.0    	           	uniqkey-eng
+```
+
+The `realworld-react-redux` release is of chart type `ocd-builder`. This installs a normal openshift s2i builder `BuildConfig` object that will build your fork of `simbo1905/react-redux-realworld-example-app` into a container image within the internal container registry. Typically you would configure a GitHub webhook URL to fire at that object to build your code when you push to your code. The catch is that regular `BuildConfig` objects only build a branches they cannot build tags. To compensate for that the `realworld-react-redux-webhook` will perform a regex match on GitHub webhook release events. It will then use the `ocd-builder-credentials` to log in and reconfigure the `BuildConfig` to build the release tag your release event created in GitHub. 
+
+Lets go ahead and configure a GitHub release event webhook. You can look up the hostname with: 
+
+```
+$ oc get route/webhook-realworld-react-redux
+NAME                            HOST/PORT                                                                        PATH      SERVICES                        PORT      TERMINATION   WI
+LDCARD
+webhook-realworld-react-redux   webhook-realworld-react-redux-uniqkey-eng.e4ff.pro-eu-west-1.openshiftapps.com             webhook-realworld-react-redux   <all>                   None
+```
+
+You also need the generated webhook secret that you can lookup with:
+
+```
+$ oc get dc/webhook-realworld-react-redux  -o yaml | grep -A 1 WEBHOOK_SECRET
+        - name: WEBHOOK_SECRET
+          value: 2lqH2Erp3E
+```
+
+Now in your fork of the `react-redux-realworld-example-app` configure a GitHub webhook release event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-builder`: 
