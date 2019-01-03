@@ -52,8 +52,18 @@ curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz 
 && ./wizard.sh
 ```
 
-It will guess some defaults (such as installing into the local project). You will need to tell it the openshift user and password that can talk to tiller as well as the git repo url. If you have a private repo you may want to use a SSH URL for git else generate a personal access token e.g.:
+It will guess some defaults (such as installing into the local project). You will need to tell it the openshift user and password that can talk to tiller as well as the git repo URL. If you have a private repo you may want to use an SSH URL for git else generate a personal access token e.g.:
 
 `https://8e35357xxxx6a9097xxxxxf5cd65xxxxxxe@github.com/your-project/env-your-eng.git`
 
-If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). 
+If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). The demo configuration decrypts a piece of build configuration so you will need to generate a key passphrase if you want to use the demo application in the next step. 
+
+## 3. Build The Demo Application
+
+First fork the demo application repo [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). You want to create your own fork as in the demo a webhook event of a release in the repo will build a container image with the same tag. Later on, we will demo promoting the image with the release tag through the environments. 
+
+Next we want to import the demo environment configuration from [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is grab the latest zip file: 
+
+```
+
+```
