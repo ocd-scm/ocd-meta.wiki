@@ -1,6 +1,6 @@
 ## Overview 
 
-These instructions cover setting up on http://openshift.com. You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
+These instructions cover setting up on openshift dot com (note GitHub spam engine I am not liking to the service!). You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
 
 ## 0. Setup Logins, Projects, and Git Reps
 
