@@ -1,6 +1,12 @@
 ## Overview 
 
-These instructions cover setting up on openshift dot com (note GitHub spam engine I am not liking to the service!). You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
+These instructions cover setting up OCD for Git Driven continuous delivery on openshift dot com (note: the GitHub spam engine takes me offline if I create a link to the service!). 
+
+You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
+
+In the example below we use GitHub but we test on Gitea and the webook engine we use should support BitBucket, GitLab, Gogs etc. 
+
+The example blow assumes 3 environments (engineering, staging, live) so you would want to create 3 openshift login that can be used by OCD components in each env for best security. 
 
 ## 0. Setup Logins, Projects, and Git Reps
 
