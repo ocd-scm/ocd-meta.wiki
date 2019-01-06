@@ -158,7 +158,7 @@ Lets go ahead and configure a GitHub release event webhook. You can look up the 
 $ oc get route/webhook-realworld-react-redux
 NAME                            HOST/PORT                                                                        PATH      SERVICES                        PORT      TERMINATION   WI
 LDCARD
-webhook-realworld-react-redux   webhook-realworld-react-redux-uniqkey-eng.e4ff.pro-eu-west-1.openshiftapps.com             webhook-realworld-react-redux   <all>                   None
+webhook-realworld-react-redux   webhook-realworld-react-redux-your-eng.exxf.pro-eu-west-1.openshiftapps.com             webhook-realworld-react-redux   <all>                   None
 ```
 
 You also need the generated webhook secret that you can lookup with:
@@ -166,7 +166,7 @@ You also need the generated webhook secret that you can lookup with:
 ```
 $ oc get dc/webhook-realworld-react-redux  -o yaml | grep -A 1 WEBHOOK_SECRET
         - name: WEBHOOK_SECRET
-          value: 2lqH2Erp3E
+          value: 2lxxxxxx3E
 ```
 
 Now in your fork of `react-redux-realworld-example-app` configure a GitHub webhook release event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-builder`:
@@ -185,6 +185,12 @@ You can use the `hub` command-line tool to make a GitHub release of your fork of
 
 ## 4. Setup Up The Staging Build Infrastructure
 
+The staging environment will be the `your-staging` project. We first need to grant permission for `tiller` which is a service account in the `you-env` namespace edit permissions to objects in the `your-staging` namespace: 
+
+```
+oc project your-staging && oc policy add-role-to-user edit "system:serviceaccount:${TILLER_NAMESPACE}:tiller"
+```
+
 Now we change to the staging project and run the wizard to have it sync the stating git repo. This is exactly how we initialised the engineering project above but giving it a different git url to sync `env-your-staging`: 
 
 ```
@@ -194,7 +200,13 @@ oc project your-staging && curl -L https://github.com/ocd-scm/ocd-environment-we
 && ./wizard.sh
 ```
 
-If you run `helm list` it should show an new release `ocd-environment-webhook` chart running in the `your-staging` project namespace. 
+If you run `helm list` it should show a new release of `ocd-environment-webhook` running in the `your-staging` project namespace with status `DEPLOYED`. 
+
+We must permission the user that you provided to the wizard to be allowed to pull images from the engineering envirionment: 
+
+```
+oc policy add-role-to-group system:image-puller system:serviceaccounts:$USER -n your-eng 
+```
 
 Next we want to import the staging environment configuration from [ocd-scm/ocd-demo-staging-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
 
@@ -215,3 +227,21 @@ stringData:
   passphrase: 026Kwzeu+8OyC6VyfWJM
 EOF
 ``` 
+
+Before we push the new configuration up to GitHub we need to set up a GitHub Webhook to fire a push event to our newly installed release. We first need to know the generated webhook secret that GitHub must use to sign the event: 
+
+```
+$ oc get dc/ocd-environment-webhook -o yaml | grep -A 1 WEBHOOK_SECRET
+        - name: WEBHOOK_SECRET
+          value: OtyyyyyyAXx
+```
+
+We also need to know the hostname of our deployed webhook: 
+
+```
+oc get route/ocd-environment
+NAME              HOST/PORT                                                              PATH      SERVICES                  PORT      TERMINATION   WILDCARD
+ocd-environment   ocd-environment-your-staging.exxf.pro-eu-west-1.openshiftapps.com             ocd-environment-webhook   <all>                   None
+```
+
+See the webhook screenshots above as a guide. 
