@@ -202,10 +202,13 @@ oc project your-staging && curl -L https://github.com/ocd-scm/ocd-environment-we
 
 If you run `helm list` it should show a new release of `ocd-environment-webhook` running in the `your-staging` project namespace with status `DEPLOYED`. 
 
-We must permission the user that you provided to the wizard to be allowed to pull images from the engineering envirionment: 
+We must allow the user that you provided to the wizard to be allowed to pull images from the engineering environment and to create imagestreams in the staging environment so that it can copy the build image stream into the staging environment: 
 
 ```
-oc policy add-role-to-group system:image-puller system:serviceaccounts:$USER -n your-eng 
+oc policy add-role-to-group system:image-puller $USER -n your-eng 
+oc create role imagestreamcreate --verb=create --resource=imagestreams.image.openshift.io -n your-staging
+oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=your-staging -n your-staging
+
 ```
 
 Next we want to import the staging environment configuration from [ocd-scm/ocd-demo-staging-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
