@@ -183,7 +183,7 @@ You can use the `hub` command-line tool to make a GitHub release of your fork of
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-react-redux-release-github.png)  
 
-(Note: release `v0.0.2` is assumed to have been built in the rest of this tutorial so you must see the tag under "Build">"Images" on the openshift web console before going to the next step of this tutorial:
+**NOTE:** release `v0.0.2` is assumed to have been built in the rest of this tutorial so you must see the tag under "Build">"Images" on the openshift web console before going to the next step of this tutorial as shown in this screenshot:
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-image-stream-tag.png)  
 
