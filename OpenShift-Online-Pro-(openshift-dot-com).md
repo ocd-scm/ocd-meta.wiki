@@ -179,9 +179,13 @@ You can now tail the logs of the webhook in one terminal to watch it respond to 
 oc logs $(oc get pods | awk '$1~/webhook-realworld-react-redux.*/{print $1}') -f
 ```
 
-You can use the `hub` command-line tool to make a GitHub release of your fork of `react-redux-realworld-example-app`. Alternatively, use the GitHub web interface by going to "<code>" then "releases" and click the button "Draft New Release" and make one that matches the regex of the webhook. In the demo env the regex is `v.*` so lets create a release `v0.0.1-SNAPSHOT`:
+You can use the `hub` command-line tool to make a GitHub release of your fork of `react-redux-realworld-example-app`. Alternatively, use the GitHub web interface by going to "<code>" then "releases" and click the button "Draft New Release" and make one that matches the regex of the webhook. In the demo env the regex is `v.*` so lets create a release `v0.0.2`:
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-react-redux-release-github.png)  
+
+(Note: release `v0.0.2` is assumed to have been built in the rest of this tutorial so you must see the tag under "Build">"Images" on the openshift web console before going to the next step of this tutorial:
+
+![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-image-stream-tag.png)  
 
 ## 4. Setup Up The Staging Build Infrastructure
 
@@ -249,3 +253,5 @@ ocd-environment   ocd-environment-your-staging.exxf.pro-eu-west-1.openshiftapps.
 ```
 
 See the webhook screenshots above as a guide. 
+
+Now when we push to the `env-your-staging` repo the webhook should fire and deploy the build application. 
