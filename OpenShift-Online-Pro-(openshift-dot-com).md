@@ -54,7 +54,7 @@ The `ocd-environment-webhook` chart installs a git webhook receiver that syncs a
 
 ```
 cd /tmp
-curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
+oc project your-eng && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
 && cd ocd-environment-webhook-0.2.0 \
 && ./wizard.sh
 ```
@@ -184,6 +184,17 @@ You can use the `hub` command-line tool to make a GitHub release of your fork of
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-react-redux-release-github.png)  
 
 ## 4. Setup Up The Staging Build Infrastructure
+
+Now we change to the staging project and run the wizard to have it sync the stating git repo. This is exactly how we initialised the engineering project above but giving it a different git url to sync `env-your-staging`: 
+
+```
+cd /tmp
+oc project your-staging && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-0.2.0 \
+&& ./wizard.sh
+```
+
+If you run `helm list` it should show an new release `ocd-environment-webhook` chart running in the `your-staging` project namespace. 
 
 Next we want to import the staging environment configuration from [ocd-scm/ocd-demo-staging-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
 
