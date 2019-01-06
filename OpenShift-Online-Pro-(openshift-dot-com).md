@@ -281,10 +281,10 @@ Grant all the permission needed to deploy the application by promoting images ta
 
 ```
 oc policy add-role-to-group system:image-puller $USER -n your-eng 
-oc create role imagestreamcreate --verb=create,update --resource=imagestreams.image.openshift.io -n your-live
-oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=your-live -n your-live
-oc create role imagestreamtagger  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-live
-oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=your-live -n your-live
+oc create role imagestreamcreatelive --verb=create,update --resource=imagestreams.image.openshift.io -n your-live
+oc adm policy add-role-to-user imagestreamcreatelive $USER --role-namespace=your-live -n your-live
+oc create role imagestreamtaggerlive  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-live
+oc adm policy add-role-to-user imagestreamtaggerlive $USER --role-namespace=your-live -n your-live
 ```
 
 Now unzip the demo env project into your local checkout of `env-your-live`: 
