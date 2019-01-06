@@ -53,10 +53,9 @@ You may want to set the `TILLER_NAMESPACE` via your bash profile.
 The `ocd-environment-webhook` chart installs a git webhook receiver that syncs a set of Helmfiles within git into an openshift project. We install the environment webhook into the engineering environment by running the wizard script: 
 
 ```
-cd /tmp
-oc project your-eng && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
+pushd /tmp && oc project your-eng && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
 && cd ocd-environment-webhook-0.2.0 \
-&& ./wizard.sh
+&& ./wizard.sh && popd
 ```
 
 The wizard will guess some defaults but let you override them. You need three key pieces of information: 
@@ -198,10 +197,10 @@ oc project your-staging && oc policy add-role-to-user edit "system:serviceaccoun
 Now we change to the staging project and run the wizard to have it sync the stating git repo. This is exactly how we initialised the engineering project above but giving it a different git url to sync `env-your-staging`: 
 
 ```
-cd /tmp
-oc project your-staging && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
+pushd /tmp && oc project your-staging && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
 && cd ocd-environment-webhook-0.2.0 \
-&& ./wizard.sh
+&& ./wizard.sh \
+&& popd
 ```
 
 If you run `helm list` it should show a new release of `ocd-environment-webhook` running in the `your-staging` project namespace with status `DEPLOYED`. 
@@ -219,9 +218,10 @@ oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=your-sta
 Next we want to import the staging environment configuration from [ocd-scm/ocd-demo-staging-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
 
 ```
-cd env-your-staging
-wget https://github.com/ocd-scm/ocd-demo-env-staging/archive/v1.0.0-M1.tar.gz && tar zxf v1.0.0-M1.tar.gz
+cd env-your-staging && wget -qO- https://github.com/ocd-scm/ocd-demo-env-staging/archive/v1.0.0-M1.tar.gz | tar zxf - --strip-components=1
 ```
+
+We need to make an edit to the line that specifies your project names which is [here](https://github.com/ocd-scm/ocd-demo-env-staging/blob/d3d3514f998bb3621520d60c6251a8aa2a39c248/realworld-react-redux/helmfile.yaml#L18). In your local copy of `realworld-react-redux/helmfile.yaml` replace `your-` with your project prefix. 
 
 If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the public demo application you can go ahead and load the passphrase for the demo application with: 
 
@@ -252,6 +252,82 @@ NAME              HOST/PORT                                                     
 ocd-environment   ocd-environment-your-staging.exxf.pro-eu-west-1.openshiftapps.com             ocd-environment-webhook   <all>                   None
 ```
 
-See the webhook screenshots above as a guide. 
+Now set up a GitHub webhook (see screenshots above as a guide) of type `application\json` pointing at something like `http://ocd-environment-your-live.exxf.pro-eu-west-1.openshiftapps.com/hooks/ocd-environment-webhook` using the secret. 
 
-Now when we push to the `env-your-staging` repo the webhook should fire and deploy the build application. 
+Now when we push to the `env-your-staging` repo the webhook should fire and deploy the build application. So lets commit and push the code to fire the webhook and deploy the app:
+
+```
+git add * .git* && git commit -m "initial commit" && git push
+```
+
+## 4. Setup Up The Demo Live Environment
+
+We follow an identical process for the `your-live` live environment. First, make tiller an editor:
+
+```
+oc project your-live && oc policy add-role-to-user edit "system:serviceaccount:${TILLER_NAMESPACE}:tiller"
+```
+
+Now install the `ocd-environment-webhook` giving it the Git details to deploy from the `env-your-live` repo: 
+
+```
+pushd /tmp && oc project your-live && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-0.2.0 \
+&& ./wizard.sh \
+&& popd
+```
+
+Grant all the permission needed to deploy the application by promoting images tags from the eng environment: 
+
+```
+oc policy add-role-to-group system:image-puller $USER -n your-eng 
+oc create role imagestreamcreate --verb=create,update --resource=imagestreams.image.openshift.io -n your-live
+oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=your-live -n your-live
+oc create role imagestreamtagger  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-live
+oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=your-live -n your-live
+```
+
+Now unzip the demo env project into your local checkout of `env-your-live`: 
+
+```
+cd env-your-live && wget -qO- https://github.com/ocd-scm/ocd-demo-env-live/archive/v1.0.0-M2.tar.gz | tar zxf - --strip-components=1 
+```
+
+We need to make an edit to the line that specifies your project names which is [here](https://github.com/ocd-scm/ocd-demo-env-live/blob/4cc2c16121e26bc70b026ed7c00635371c7f51e6/realworld-react-redux/helmfile.yaml#L18). In your local copy of `realworld-react-redux/helmfile.yaml` replace `your-` with your project prefix. 
+
+If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). In a secure system you wouldn't use the same GPG private key nor the same passphrase as staging. Yet in this example as there isn't anything actually secret in the public demo application you can use the same key and passphrase that we load with: 
+
+```
+oc project your-live && oc create -f - <<EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: openshift-passphrase
+stringData:
+  passphrase: 026Kwzeu+8OyC6VyfWJM
+EOF
+``` 
+
+Now look up the webhook secret: 
+
+```
+$ oc get dc/ocd-environment-webhook -o yaml | grep -A 1 WEBHOOK_SECRET
+        - name: WEBHOOK_SECRET
+          value: i2zzzzpr3
+```
+
+We also need to know the hostname of our deployed webhook: 
+
+```
+oc get route/ocd-environment
+NAME              HOST/PORT                                                              PATH      SERVICES                  PORT      TERMINATION   WILDCARD
+ocd-environment   ocd-environment-your-live.exxf.pro-eu-west-1.openshiftapps.com             ocd-environment-webhook   <all>                   None
+```
+
+Now set up a GitHub webhook (see screenshots above as a guide) of type `application\json` pointing at something like `http://ocd-environment-your-live.exxf.pro-eu-west-1.openshiftapps.com/hooks/ocd-environment-webhook` using the secret. 
+
+Finally, commit and push the code to fire the webhook and deploy the app:
+
+```
+git add * .git* && git commit -m "initial commit" && git push
+```
