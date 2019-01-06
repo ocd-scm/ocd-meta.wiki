@@ -83,7 +83,7 @@ Two releases have been installed. The chart type of the first release is an `ocd
 
 First fork the demo application repo [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). You want to create your own fork as you need to configure a webhook to fire at openshift. Later on, we will demo promoting the image with the release tag through the environments. 
 
-Next we want to import the demo build environment configuration from [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to grab the latest zip file: 
+Next we want to import the demo build environment configuration from [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
 
 ```
 cd env-your-eng
@@ -92,10 +92,10 @@ wget https://github.com/ocd-scm/ocd-demo-env-build/archive/v1.0.0-M1.tar.gz && t
 
 Now edit `./realworld-react-redux/helmfile.yaml` and replace my get URL and name to match yours at [line 28](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L28) and [line 36](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L36). 
 
-If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the demo application you can go ahead and load the passphrase for the demo application with: 
+If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the public demo application you can go ahead and load the passphrase for the demo application with: 
 
 ```
-oc create -f - <<EOF
+oc project your-eng && oc create -f - <<EOF
 apiVersion: v1
 kind: Secret
 metadata:
@@ -103,7 +103,6 @@ metadata:
 stringData:
   passphrase: 026Kwzeu+8OyC6VyfWJM
 EOF
-)
 ``` 
 
 Before you push up the changes into git lets configure GitHub to fire a push event at our environment webhook. You can look up the hostname with: 
@@ -183,3 +182,25 @@ oc logs $(oc get pods | awk '$1~/webhook-realworld-react-redux.*/{print $1}') -f
 You can use the `hub` command-line tool to make a GitHub release of your fork of `react-redux-realworld-example-app`. Alternatively, use the GitHub web interface by going to "<code>" then "releases" and click the button "Draft New Release" and make one that matches the regex of the webhook. In the demo env the regex is `v.*` so lets create a release `v0.0.1-SNAPSHOT`:
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-react-redux-release-github.png)  
+
+## 4. Setup Up The Staging Build Infrastructure
+
+Next we want to import the staging environment configuration from [ocd-scm/ocd-demo-staging-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
+
+```
+cd env-your-staging
+wget https://github.com/ocd-scm/ocd-demo-env-staging/archive/v1.0.0-M1.tar.gz && tar zxf v1.0.0-M1.tar.gz
+```
+
+If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the public demo application you can go ahead and load the passphrase for the demo application with: 
+
+```
+oc project your-staging && oc create -f - <<EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: openshift-passphrase
+stringData:
+  passphrase: 026Kwzeu+8OyC6VyfWJM
+EOF
+``` 
