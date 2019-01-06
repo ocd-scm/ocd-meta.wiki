@@ -1,6 +1,6 @@
 ## OpenShift Online Pro Security
 
-Create different accounts with minimal privileges to perform automation. To do this sign-up for multiple free accounts and add those free accounts as collaborators to your main openshift online pro project. Then grant each account just enough permission to run the OCD scripts. 
+Create different accounts with minimal privileges to perform automation. To do this sign-up for multiple free accounts and add those free accounts as collaborators to your main openshift online pro project. Then grant each account just enough permission to run the OCD scripts. **STOP PRESS!** For v1.0 go-live we are looking to [upgrade to multiple template generated service accounts](https://github.com/ocd-scm/ocd-environment-webhook/issues/10).  
 
 We recommend a project for Helm Tiller, a project for all your builds, and then a project for each environment (e.g. staging and live). There is no place like live for testing but having a staging environment lets you perfect your automation. 
 
