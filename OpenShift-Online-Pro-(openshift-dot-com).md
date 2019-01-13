@@ -213,6 +213,8 @@ oc create role imagestreamcreate --verb=create,update --resource=imagestreams.im
 oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=your-staging -n your-staging
 oc create role imagestreamtagger  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-staging
 oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=your-staging -n your-staging
+oc create role secretreadersstaging  --verb=get,list,watch --resource=secrets -n your-staging
+oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace= your-staging -n your-staging
 ```
 
 Next we want to import the staging environment configuration from [ocd-scm/ocd-demo-staging-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
@@ -285,6 +287,8 @@ oc create role imagestreamcreatelive --verb=create,update --resource=imagestream
 oc adm policy add-role-to-user imagestreamcreatelive $USER --role-namespace=your-live -n your-live
 oc create role imagestreamtaggerlive  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-live
 oc adm policy add-role-to-user imagestreamtaggerlive $USER --role-namespace=your-live -n your-live
+oc create role secretreaderslive  --verb=get,list,watch --resource=secrets -n your-live
+oc adm policy add-role-to-user secretreaderslive $USER --role-namespace= your-live -n your-live
 ```
 
 Now unzip the demo env project into your local checkout of `env-your-live`: 
@@ -337,12 +341,19 @@ git add * .git* && git commit -m "initial commit" && git push
 The same steps as the previous example with these specific permissions:
 
 ```
+# let tiller edit your project
 oc policy add-role-to-user edit "system:serviceaccount:${TILLER_NAMESPACE}:tiller"
+# let your project pull image from your-eng
 oc policy add-role-to-group system:image-puller $USER -n your-eng 
+# let your account create or update images streams
 oc create role imagestreamcreatebot --verb=create,update --resource=imagestreams.image.openshift.io -n your-slackbot
 oc adm policy add-role-to-user imagestreamcreatebot $USER --role-namespace=your-slackbot -n your-slackbot
+# let your account control images stream tags
 oc create role imagestreamtaggerbot  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-slackbot
 oc adm policy add-role-to-user imagestreamtaggerbot $USER --role-namespace=your-slackbot -n your-slackbot
+# let your account read secrets
+oc create role secretreaderslackbot  --verb=get,list,watch --resource=secrets -n your-slackbot
+oc adm policy add-role-to-user secretreaderslackbot $USER --role-namespace= your-slackbot -n your-slackbot
 ```
 
 You will also need to load the GPG passphrase as per the other environments before running the wizard. 
