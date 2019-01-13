@@ -1,8 +1,10 @@
 ### ocd-environment-webhook couldn't release my stuff, how do I debug? 
 
-Helm currently has a bit of a reputation about not being clear how to debug release failures. In practice, I am not sure why that is due to what helm does. The yaml that it tried to deploy is stored and versioned by Tiller (yay!). This means that you can extract the failed yaml and try to run it yourself and see whatever errors are given. And you can extract the working demo examples and diff the two files to see what might stand out as missing or broken. Of course, it could might not be your config but rather a bug in the helm chart template logic, in whihc case raise an issue or fix it and send us a PR. 
+Helm currently has a bit of a reputation about not being clear how to debug release failures. In practice, given what helm does its easy to debug. Given what OCD and Helmfile does its staight forward to purge broken release to recreate them from scratch. With Heml the yaml that it tried to deploy is stored and versioned by Tiller (yay!). This means that you can extract the failed yaml and try to run it yourself and see whatever errors are given. And you can extract the working demo examples and diff the two files to see what might stand out as missing or broken. Of course, it could might not be your config but rather a bug in the helm chart template logic, in whihc case raise an issue or fix it and send us a PR. 
 
-First of all you should see what the `ocd-envrionment-webhook` logged on your openshift pod logs such as:
+One complaint that folks have is that if you get failed releases you have to purge them to be able to overwrite them with working. Given that we are using helmfile and immutable infrastructure as code this really isn't a problem. Just run `helm delete --purge` and try again. 
+
+If you cannot see an obvious reason to fail and you have purged broken releases then try the following. First of all you should see what the `ocd-envrionment-webhook` logged on your openshift pod logs such as:
 
 ```
 Release "slackbot" does not exist. Installing it now.
