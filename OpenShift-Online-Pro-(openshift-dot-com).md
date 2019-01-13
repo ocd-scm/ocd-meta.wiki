@@ -331,3 +331,15 @@ Finally, commit and push the code to fire the webhook and deploy the app:
 ```
 git add * .git* && git commit -m "initial commit" && git push
 ```
+
+## 5. (Optional) Setup Up The Demo Slackbot Environment
+
+The same steps as the previous example with these specific permissions:
+
+```
+oc policy add-role-to-group system:image-puller simonhotmail -n your-eng 
+oc create role imagestreamcreatebot --verb=create,update --resource=imagestreams.image.openshift.io -n your-slackbot
+oc adm policy add-role-to-user imagestreamcreatebot simonhotmail --role-namespace=your-slackbot -n your-slackbot
+oc create role imagestreamtaggerbot  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-slackbot
+oc adm policy add-role-to-user imagestreamtaggerbot simonhotmail --role-namespace=your-slackbot -n your-slackbot
+```
