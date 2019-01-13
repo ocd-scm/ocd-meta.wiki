@@ -337,9 +337,12 @@ git add * .git* && git commit -m "initial commit" && git push
 The same steps as the previous example with these specific permissions:
 
 ```
-oc policy add-role-to-group system:image-puller simonhotmail -n your-eng 
+oc policy add-role-to-user edit "system:serviceaccount:${TILLER_NAMESPACE}:tiller"
+oc policy add-role-to-group system:image-puller $USER -n your-eng 
 oc create role imagestreamcreatebot --verb=create,update --resource=imagestreams.image.openshift.io -n your-slackbot
-oc adm policy add-role-to-user imagestreamcreatebot simonhotmail --role-namespace=your-slackbot -n your-slackbot
+oc adm policy add-role-to-user imagestreamcreatebot $USER --role-namespace=your-slackbot -n your-slackbot
 oc create role imagestreamtaggerbot  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-slackbot
-oc adm policy add-role-to-user imagestreamtaggerbot simonhotmail --role-namespace=your-slackbot -n your-slackbot
+oc adm policy add-role-to-user imagestreamtaggerbot $USER --role-namespace=your-slackbot -n your-slackbot
 ```
+
+You will also need to load the GPG passphrase as per the other environments before running the wizard. 
