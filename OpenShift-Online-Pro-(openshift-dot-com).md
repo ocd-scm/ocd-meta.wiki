@@ -6,7 +6,7 @@ You will need some separate openshift accounts to run the OCD webhooks, and opti
 
 In the example below we use GitHub but we test on Gitea and the webook engine we use should support BitBucket, GitLab, Gogs etc. 
 
-The example blow assumes 3 environments (engineering, staging, live) so you would want to create 3 openshift login that can be used by OCD components in each env for best security. 
+The example below assumes 4 environments (engineering, staging, live & (optional) slackbot). 
 
 ## 0. Setup Logins, Projects, and Git Reps
 
@@ -15,12 +15,14 @@ All projects on the shared openshift clusters must have unique names. These inst
 * `your-eng` - The engineering environment. This will hold Tiller the Helm server component, all the container image build configs, and optionally the slackbot.
 * `your-staging` - The staging environment. This is where pre-live testing of code and configuration occurs. 
 * `your-live` - The live environment. This is the production environment. 
+* `your-slackbot` - (optional) If your team using slack then you can also set up `ocd-slackbot`
 
 You also need a git repo to host the Helmfile configuration that you install into each environment. We recommend a repo per environment, e.g:
 
 * `env-your-eng`
 * `env-your-staging`
 * `env-your-live`
+* `env-your-slackbot` (optional)
 
 You now need to grant the login that you will use for the OCD webhook the "View" role on your project. Ideally, you would use a login per environment (one each for eng, staging and live) and a separate login for the slackbot. "View Membership" and then "Edit Membership" of those projects and give the login(s) that you will run the 
 
@@ -331,3 +333,17 @@ Finally, commit and push the code to fire the webhook and deploy the app:
 ```
 git add * .git* && git commit -m "initial commit" && git push
 ```
+
+## 4. (Optional) Setup Up The Demo Slackbot Environment
+
+The same steps as the previous example with these specific permissions: 
+
+```
+oc policy add-role-to-group system:image-puller simonhotmail -n your-eng 
+oc create role imagestreamcreatebot --verb=create,update --resource=imagestreams.image.openshift.io -n your-slackbot
+oc adm policy add-role-to-user imagestreamcreatebot simonhotmail --role-namespace=your-slackbot -n your-slackbot
+oc create role imagestreamtaggerbot  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-slackbot
+oc adm policy add-role-to-user imagestreamtaggerbot simonhotmail --role-namespace=your-slackbot -n your-slackbot
+```
+
+
