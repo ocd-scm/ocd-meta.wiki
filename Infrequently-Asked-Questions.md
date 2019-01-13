@@ -1,3 +1,26 @@
+### ocd-environment-webhook couldn't release my stuff, how do I debug? 
+
+Helm currently has a bit of a reputation about not being clear how to debug release failures. In practice, I am not sure why that is due to what helm does. The yaml that it tried to deploy is stored and versioned by Tiller (yay!). This means that you can extract the failed yaml and try to run it yourself and see whatever errors are given. And you can extract the working demo examples and diff the two files to see what might stand out as missing or broken. Of course, it could might not be your config but rather a bug in the helm chart template logic, in whihc case raise an issue or fix it and send us a PR. 
+
+First of all you should see what the `ocd-envrionment-webhook` logged on your openshift pod logs such as:
+
+```
+Release "slackbot" does not exist. Installing it now.
+Error: release slackbot failed: BuildConfig ... Strategy: v1.BuildStrategy.SourceStrategy: ... ReadString: expects " or n, but found 2, ... {"env":[{"name":"clientId","value":249550160629.51508},
+```
+
+Note I removed a lot of noise in that logline. The bug is invalid json `"value":249550160629.51508` should be `"value":"249550160629.51508"` so there were quotes missing. That was a bug in the template not expecting '.' characters in values and forgetting to quote the string. If you don't spot the bug from the log then look for the failed release: 
+```
+helm list
+slackbot   1   Sun Jan 13 07:57:17    FAILED    ocd-builder-1.0.0
+```
+
+Next, you can dump out the yaml for the version number that is named as failed with: 
+
+`helm get --revision 1 slackbot`
+
+Now you can diff with a working release or debug by trial and error using `oc create` to try to get kubernetes to directly apply yaml you a debugging for syntax errors or other "your yaml isn't correct" bugs. 
+
 ### How many git repos should we use? 
 
 Teams migrating from other source control management systems often to go with the "mega repo" model of one repo with may folders per deployment. This isn't natural for git. If you are applying release tags to what you release, and independently deploy a dozen different microservices from one repo, all you microservices will have all tags. This makes no sense and creates a lot of noise. In general, you should set up a git organisation that contains one git repo per deployable, and one git repo per shared library. This also works better with the git security model and access controls.
