@@ -31,6 +31,8 @@ oc login -u developer -p developer
 
 ```
 oc create role imagestreamcreate --verb=create,update --resource=imagestreams.image.openshift.io -n env-eng
+#oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=env-staging -n env-staging
+#oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace=env-staging -n env-staging
 ```
 
 ## Staging Permissions
@@ -57,7 +59,20 @@ oc adm policy add-role-to-user imagestreamreader $USER --role-namespace=env-stag
 oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
 oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
 
+```
 
-#oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=env-staging -n env-staging
-#oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace=env-staging -n env-staging
+## Live Permissions
+
+```
+export USER="system:serviceaccount:env-live:sa-ocd-environment-webhook"
+
+oc create role imagestreamcreatelive --verb=create,update --resource=imagestreams.image.openshift.io -n env-live
+oc create role imagestreamreaderlive --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-live
+
+
+oc adm policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
+oc adm policy add-role-to-user imagestreamreaderlive $USER --role-namespace=env-live -n env-live
+oc adm policy add-role-to-user imagestreamcreatelive $USER --role-namespace=env-live -n env-live
+oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
+oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
 ```
