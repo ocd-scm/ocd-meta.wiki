@@ -52,6 +52,12 @@ export USER="system:serviceaccount:env-staging:sa-ocd-environment-webhook"
 oc policy add-role-to-group system:image-puller $USER -n env-build
 oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=env-staging -n env-staging
 oc adm policy add-role-to-user imagestreamreader $USER --role-namespace=env-staging -n env-staging
+
+
+oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
+oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
+
+
 #oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=env-staging -n env-staging
 #oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace=env-staging -n env-staging
 ```
