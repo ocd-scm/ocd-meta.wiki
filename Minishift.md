@@ -39,6 +39,7 @@ General permissions:
 
 ```
 oc create role imagestreamreader --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-staging
+oc create role imagestreamreader --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-build
 oc create role imagestreamtagger  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n env-staging
 oc create role secretreadersstaging  --verb=get,list,watch --resource=secrets -n env-staging
 ```
