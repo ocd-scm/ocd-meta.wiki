@@ -214,7 +214,7 @@ oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=your-sta
 oc create role imagestreamtagger  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-staging
 oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=your-staging -n your-staging
 oc create role secretreadersstaging  --verb=get,list,watch --resource=secrets -n your-staging
-oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace= your-staging -n your-staging
+oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace=your-staging -n your-staging
 ```
 
 Next we want to import the staging environment configuration from [ocd-scm/ocd-demo-staging-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
