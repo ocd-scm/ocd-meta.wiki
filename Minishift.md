@@ -38,6 +38,7 @@ oc create role imagestreamcreate --verb=create,update --resource=imagestreams.im
 General permissions:
 
 ```
+oc create role imagestreamcreate --verb=create,update --resource=imagestreams.image.openshift.io -n env-staging
 oc create role imagestreamreader --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-staging
 oc create role imagestreamreader --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-build
 oc create role imagestreamtagger  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n env-staging
@@ -49,7 +50,8 @@ Service account permission:
 ```
 export USER="system:serviceaccount:env-staging:sa-ocd-environment-webhook"
 oc policy add-role-to-group system:image-puller $USER -n env-build
+oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=env-staging -n env-staging
 oc adm policy add-role-to-user imagestreamreader $USER --role-namespace=env-staging -n env-staging
-oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=env-staging -n env-staging
-oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace=env-staging -n env-staging
+#oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=env-staging -n env-staging
+#oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace=env-staging -n env-staging
 ```
