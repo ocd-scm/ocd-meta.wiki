@@ -69,11 +69,12 @@ export USER="system:serviceaccount:env-live:sa-ocd-environment-webhook"
 
 oc create role imagestreamcreatelive --verb=create,update --resource=imagestreams.image.openshift.io -n env-live
 oc create role imagestreamreaderlive --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-live
-
+oc create role imagestreamtaggerlive  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n env-live
 
 oc adm policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
 oc adm policy add-role-to-user imagestreamreaderlive $USER --role-namespace=env-live -n env-live
 oc adm policy add-role-to-user imagestreamcreatelive $USER --role-namespace=env-live -n env-live
+oc adm policy add-role-to-user imagestreamtaggerlive $USER --role-namespace=env-live -n env-live
 oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
 oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
 ```
