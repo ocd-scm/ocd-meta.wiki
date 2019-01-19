@@ -43,33 +43,28 @@ oc create role builditreader --verb=get,list,watch --resource=imagestreamtags.im
 
 ## Staging Permissions
 
-General permissions:
-
-```
-# TODO postfix the name with the env to avoid overwriting them
-oc create role imagestreamcreate --verb=create,update --resource=imagestreams.image.openshift.io -n env-staging
-oc create role imagestreamreader --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-staging
-oc create role imagestreamreader --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-build
-oc create role imagestreamtagger  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n env-staging
-oc create role secretreadersstaging  --verb=get,list,watch --resource=secrets -n env-staging
-```
-
 Service account permission:
 
 ```
-export USER="system:serviceaccount:env-staging:sa-ocd-environment-webhook"
+export USER="system:serviceaccount:env-staging:sa-ocd-env-staging"
 oc policy add-role-to-group system:image-puller $USER -n env-build
 
-oc adm policy add-role-to-user buildisreader $USER --role-namespace=env-build -n env-build
-oc adm policy add-role-to-user builditreader $USER --role-namespace=env-build -n env-build
+oc create role imagestreamreaderstaging --verb=get,list,watch --resource=imagestreams.image.openshift.io -n env-staging
+oc create role imagestreamtagreaderstaging --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n env-staging
+oc create role imagestreamwritestaging --verb=create,update,patch --resource=imagestreams.image.openshift.io -n env-staging
+oc create role imagestreamtagwritestaging --verb=create,update,patch --resource=imagestreams.image.openshift.io -n env-staging
 
-oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=env-staging -n env-staging
-oc adm policy add-role-to-user imagestreamreader $USER --role-namespace=env-staging -n env-staging
+oc policy add-role-to-user imagestreamreaderstaging $USER --role-namespace=env-staging -n env-staging
+oc policy add-role-to-user imagestreamtagreaderstaging $USER --role-namespace=env-staging -n env-staging
+oc policy add-role-to-user imagestreamwritestaging $USER --role-namespace=env-staging -n env-staging
+oc policy add-role-to-user imagestreamtagwritestaging $USER --role-namespace=env-staging -n env-staging
 
 
-oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
-oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
+#oc policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
+#oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=env-build -n env-build
 
+#oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
+#oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
 ```
 
 ## Live Permissions
@@ -92,33 +87,4 @@ oc create role imagestreamtagwrite --verb=create,update,patch --resource=imagest
 oc policy add-role-to-user imagestreamtagwrite $USER --role-namespace=env-live -n env-live
 
 oc policy add-role-to-user system:image-puller $USER -n env-build
-
------
-
-
-oc policy add-role-to-user imagestreamreader $USER -n env-live
-
-oc create role imagestreamtagreader --verb=get,list,watch --resource=imagestreamtags.image.openshift.io
-oc policy add-role-to-user imagestreamtagreader $USER -n env-build
-oc policy add-role-to-user imagestreamtagreader $USER -n env-live
-
-
-
-oc policy add-role-to-user system:image-puller $USER -n env-build
-
-oc adm policy add-role-to-user buildisreader $USER --role-namespace=env-live -n env-live
-
-oc create role imagestreamcreatelive --verb=create,update --resource=imagestreams.image.openshift.io -n env-live
-oc create role imagestreamreaderlive --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-live
-oc create role imagestreamtaggerlive  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n env-live
-
-oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=env-live -n env-live
-oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace=env-live -n env-live
-
-oc adm policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
-oc adm policy add-role-to-user imagestreamreaderlive $USER --role-namespace=env-live -n env-live
-oc adm policy add-role-to-user imagestreamcreatelive $USER --role-namespace=env-live -n env-live
-oc adm policy add-role-to-user imagestreamtaggerlive $USER --role-namespace=env-live -n env-live
-oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
-oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
 ```
