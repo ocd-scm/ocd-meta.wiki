@@ -336,9 +336,15 @@ Finally, commit and push the code to fire the webhook and deploy the app:
 git add * .git* && git commit -m "initial commit" && git push
 ```
 
-## 5. (Optional) Setup Up The Demo Slackbot Environment
+## 5. (Optional) Setup Up The Demo Chatbot
 
-The same steps as the previous example with these specific permissions:
+OCD is git driven. So optionally can use a chatbot to create releases or pull requests with git. Then you can tell the chatbot to create an application release with a specific tag in a chat room and everyone knows the tag name. Then you can tell the chatbot to deploy the app with that tag to a specific environment. Once again everyone in your chat room will know what code is where and can discuss. The idea is that you don't need email and developers to coordinate testing and rollout to test or live envs as any team member can use the chatbot. Even if your all developers using the chatbot gives better observability to the state of your environment so enhances devops empowerment. 
+
+We use slack so our demo configures Botkit for slack. Its just running bash scritps and Botkit support a load of different chat engines so you can send us a PR to extend it to any chat system you use. 
+
+To set up a chatbot we recommedn another project to host the bot (e.g. `your-slackbot`) and a git repo (e.g. `env-your-slackbot`). The demo env with the config to run the slackbot is at https://github.com/ocd-scm/ocd-demo-env-chatbot. As you need real secrets to access the slack api there is no key in the `gpg/`, no encrypted key passphrase, and no way for you to decrypt `ocd-slackbot/secret.yaml.secret`. You need to following the instruction on the meta wiki to generate a real GPG key, passphrase, and set it all up. See `ocd-slackbot/secret.yaml.example`. 
+
+You now need to grant the login that you will use for the OCD webhook the "View" role on your project. "View Membership" and then "Edit Membership" of the new project and give the login(s) that you will run the bot `View` access. Then add these specific permissions:
 
 ```
 # let tiller edit your project
