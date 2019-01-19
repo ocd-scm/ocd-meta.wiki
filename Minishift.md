@@ -67,6 +67,8 @@ oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespa
 ```
 export USER="system:serviceaccount:env-live:sa-ocd-environment-webhook"
 
+oc policy add-role-to-group system:image-puller $USER -n env-build
+
 oc create role imagestreamcreatelive --verb=create,update --resource=imagestreams.image.openshift.io -n env-live
 oc create role imagestreamreaderlive --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-live
 oc create role imagestreamtaggerlive  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n env-live
