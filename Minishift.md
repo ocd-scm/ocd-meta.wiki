@@ -40,6 +40,7 @@ oc create role imagestreamcreate --verb=create,update --resource=imagestreams.im
 General permissions:
 
 ```
+# TODO postfix the name with the env to avoid overwriting them
 oc create role imagestreamcreate --verb=create,update --resource=imagestreams.image.openshift.io -n env-staging
 oc create role imagestreamreader --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-staging
 oc create role imagestreamreader --verb=get,list,patch,watch --resource=imagestreams.image.openshift.io -n env-build
