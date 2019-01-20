@@ -59,7 +59,6 @@ oc policy add-role-to-user imagestreamtagreaderstaging $USER --role-namespace=en
 oc policy add-role-to-user imagestreamwritestaging $USER --role-namespace=env-staging -n env-staging
 oc policy add-role-to-user imagestreamtagwritestaging $USER --role-namespace=env-staging -n env-staging
 
-
 #oc policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
 #oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=env-build -n env-build
 
@@ -70,7 +69,20 @@ oc policy add-role-to-user imagestreamtagwritestaging $USER --role-namespace=env
 ## Live Permissions
 
 ```
-export USER="system:serviceaccount:env-live:sa-ocd-environment-webhook"
+export USER="system:serviceaccount:env-live:sa-ocd-env-live"
+oc policy add-role-to-group system:image-puller $USER -n env-build
+
+oc create role imagestreamreaderlive --verb=get,list,watch --resource=imagestreams.image.openshift.io -n env-live
+oc create role imagestreamtagreaderlive --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n env-live
+oc create role imagestreamwritelive --verb=create,update,patch --resource=imagestreams.image.openshift.io -n env-live
+oc create role imagestreamtagwritelive --verb=create,update,patch --resource=imagestreams.image.openshift.io -n env-live
+
+oc policy add-role-to-user imagestreamreaderlive $USER --role-namespace=env-live -n env-live
+oc policy add-role-to-user imagestreamtagreaderlive $USER --role-namespace=env-liveg -n env-live
+oc policy add-role-to-user imagestreamwritelive $USER --role-namespace=env-live -n env-live
+oc policy add-role-to-user imagestreamtagwritelive $USER --role-namespace=env-live -n env-live
+
+---
 
 oc create role imagestreamreader --verb=get,list,watch --resource=imagestreams.image.openshift.io
 oc policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
