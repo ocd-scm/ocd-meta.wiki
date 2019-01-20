@@ -59,11 +59,11 @@ oc policy add-role-to-user imagestreamtagreaderstaging $USER --role-namespace=en
 oc policy add-role-to-user imagestreamwritestaging $USER --role-namespace=env-staging -n env-staging
 oc policy add-role-to-user imagestreamtagwritestaging $USER --role-namespace=env-staging -n env-staging
 
-#oc policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
-#oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=env-build -n env-build
+oc policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
+oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=env-build -n env-build
 
-#oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
-#oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
+oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
+oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
 ```
 
 ## Live Permissions
@@ -82,21 +82,10 @@ oc policy add-role-to-user imagestreamtagreaderlive $USER --role-namespace=env-l
 oc policy add-role-to-user imagestreamwritelive $USER --role-namespace=env-live -n env-live
 oc policy add-role-to-user imagestreamtagwritelive $USER --role-namespace=env-live -n env-live
 
----
-
-oc create role imagestreamreader --verb=get,list,watch --resource=imagestreams.image.openshift.io
 oc policy add-role-to-user imagestreamreader $USER --role-namespace=env-build -n env-build
-oc policy add-role-to-user imagestreamreader $USER --role-namespace=env-live -n env-live
-
-oc create role imagestreamtagreader --verb=get,list,watch --resource=imagestreamtags.image.openshift.io
 oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=env-build -n env-build
-oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=env-live -n env-live
 
-oc create role imagestreamwrite --verb=create,update,patch --resource=imagestreams.image.openshift.io
-oc policy add-role-to-user imagestreamwrite $USER --role-namespace=env-live -n env-live
+oc adm policy add-role-to-user podreader $USER --role-namespace=tiller-namespace -n tiller-namespace
+oc adm policy add-role-to-user portforward $USER --role-namespace=tiller-namespace -n tiller-namespace
 
-oc create role imagestreamtagwrite --verb=create,update,patch --resource=imagestreams.image.openshift.io
-oc policy add-role-to-user imagestreamtagwrite $USER --role-namespace=env-live -n env-live
-
-oc policy add-role-to-user system:image-puller $USER -n env-build
 ```
