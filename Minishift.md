@@ -32,8 +32,11 @@ oc login -u developer -p developer
 ```
 export USER="system:serviceaccount:env-build:sa-ocd-env-build"
 export ENV_TO=env-build
+export ENV_FROM=env-build
 export ENV_TO_SHORT=build
 export TILLER_NAMESPACE=tiller-namespace
+
+oc policy add-role-to-group system:image-puller $USER -n $ENV_FROM
 
 oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreams.image.openshift.io -n $ENV_TO
 oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
@@ -52,6 +55,15 @@ oc adm policy add-role-to-user portforward $USER --role-namespace=$TILLER_NAMESP
 
 oc create role dcreader$ENV_TO_SHORT --verb=get,list,watch --resource=deploymentconfigs.apps.openshift.io -n $ENV_TO
 oc policy add-role-to-user dcreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+
+oc create role rcreader$ENV_TO_SHORT --verb=get,list,watch --resource=replicationcontrollers -n $ENV_TO
+oc policy add-role-to-user rcreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+
+oc create role isiwriter$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreamimports.image.openshift.io -n $ENV_TO
+oc policy add-role-to-user isiwriter$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+
+oc create role dcwriter$ENV_TO_SHORT --verb=create,update,patch --resource=deploymentconfigs.apps.openshift.io -n $ENV_TO
+oc policy add-role-to-user dcwriter$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 
 ```
 
