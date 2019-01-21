@@ -66,9 +66,9 @@ The wizard will guess some defaults but let you override them. You need three ke
 
 If you have a private repo you may want to use an SSH URL for git else generate a personal access token e.g.:
 
-`https://8e35357xxxx6a9097xxxxxf5cd65xxxxxxe@github.com/your-project/env-your-eng.git`
+`https://8e35357xxxx6a9097xxxxxf5cd65xxxxxxe@github.com/your-org/env-your-eng.git`
 
-Once the wizard has run check what it has installed:
+Once the wizard has run check what it has installed with `helm list`:
 
 ```
 NAME                         	REVISION	UPDATED                 	STATUS  	CHART                        	APP VERSION	NAMESPACE  
