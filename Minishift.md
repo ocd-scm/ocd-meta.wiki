@@ -39,11 +39,13 @@ oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=i
 oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
 oc create role imagestreamwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
 oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
+oc create role secretreader$ENV_TO_SHORT --verb=get,list,watch --resource=secrets -n $ENV_TO
 
 oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamtagreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+oc policy add-role-to-user secretreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 
 oc adm policy add-role-to-user podreader $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
 oc adm policy add-role-to-user portforward $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
@@ -70,11 +72,13 @@ oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=i
 oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
 oc create role imagestreamwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
 oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
+oc create role secretreader$ENV_TO_SHORT --verb=get,list,watch --resource=secrets -n $ENV_TO
 
 oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamtagreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+oc policy add-role-to-user secretreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 
 oc policy add-role-to-user imagestreamreader $USER --role-namespace=ENV_FROM -n ENV_FROM
 oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=ENV_FROM -n ENV_FROM
@@ -98,11 +102,13 @@ oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=i
 oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
 oc create role imagestreamwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
 oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
+oc create role secretreader$ENV_TO_SHORT --verb=get,list,watch --resource=secrets -n $ENV_TO
 
 oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamtagreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+oc policy add-role-to-user secretreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 
 oc policy add-role-to-user imagestreamreader $USER --role-namespace=ENV_FROM -n ENV_FROM
 oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=ENV_FROM -n ENV_FROM
