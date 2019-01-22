@@ -132,7 +132,7 @@ We can set up the gitea webhook of type `application-json` to push all events to
 
 ```
 oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
-``
+```
 
 You can see the webhook secret with: 
 
@@ -148,6 +148,14 @@ NAME                                    REVISION        UPDATED                 
 your-eng-ocd-webhook                    1               Sun Jan 20 03:05:00 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
 your-eng-realworld-react-redux          1               Sun Jan 20 03:05:31 2019        DEPLOYED        ocd-builder-1.0.0                               your-eng
 your-eng-realworld-react-redux-webhook  1               Sun Jan 20 03:05:31 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       your-eng
+```
+
+Next, we mount the service account secret into the deployment configuration of the webhook:
+
+```
+MOUNTABLE_SECRETS='Mountable secrets:'
+SECRET_NAME=$(oc describe sa sa-build-webhook-realworld | sed $(printf 's/./&,/%s' ${#MOUNTABLE_SECRETS}) | awk  'BEGIN{FS=OFS=","} {if ($1 ~ /^[ \t]*$/) $1=ch; else ch=$1} 1'  | grep "$MOUNTABLE_SECRETS" | sed 's/[, ]*//g' | awk -F':' '{print $2}' | grep -v docker | grep token)
+oc set volume dc/webhook-realworld --add --name=sa-secret-volume --mount-path=/sa-secret-volume --secret-name=$SECRET_NAME
 ```
 
 We now need to permission the service account created with this to be able to patch the demo app build config:
