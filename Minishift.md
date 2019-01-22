@@ -150,7 +150,7 @@ your-eng-realworld-react-redux          1               Sun Jan 20 03:05:31 2019
 your-eng-realworld-react-redux-webhook  1               Sun Jan 20 03:05:31 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       your-eng
 ```
 
-Next, we mount the service account secret into the deployment configuration of the webhook:
+Next, we mount the `sa-build-webhook-realworld` service account secret into the deployment configuration of the build webhook:
 
 ```
 MOUNTABLE_SECRETS='Mountable secrets:'
@@ -175,6 +175,44 @@ oc policy add-role-to-user bcreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO 
 oc policy add-role-to-user bcpatch$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user bi$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 
+```
+
+Next, we mound the `sa-tag-realworld` service account secret into the tagger build:
+
+```
+MOUNTABLE_SECRETS='Mountable secrets:'
+SECRET_NAME=$(oc describe sa sa-tag-realworld | sed $(printf 's/./&,/%s' ${#MOUNTABLE_SECRETS}) | awk  'BEGIN{FS=OFS=","} {if ($1 ~ /^[ \t]*$/) $1=ch; else ch=$1} 1'  | grep "$MOUNTABLE_SECRETS" | sed 's/[, ]*//g' | awk -F':' '{print $2}' | grep -v docker | grep token)
+oc patch -n your-eng bc/tag-realworld -p "$(
+cat <<EOF
+{
+    "spec": {
+        "source": {
+            "secrets": [
+                {
+                    "secret": {
+                        "name": "$SECRET_NAME"
+                    },
+                    "destinationDir": "/sa-secret-volume"
+                }
+            ]
+        }
+    }
+}
+EOF
+)"
+```
+
+Next, we need to permit the service account to be able to tag the built image:
+
+```
+oc project your-eng
+export ENV_TO=$(oc project --short)
+export ENV_FROM=$(oc project --short)
+export ENV_TO_SHORT=eng
+export USER="system:serviceaccount:$(oc project --short):sa-tag-realworld"
+oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+oc policy add-role-to-user imagestreamtagreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 ```
 
 Now we can create a webhook on the gitea demo code repo of type 'application/json' for events 'releases' with the URL shown by: 
