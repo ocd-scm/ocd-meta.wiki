@@ -93,16 +93,15 @@ oc project $PROJECT
 
 # download the scripts
 pushd /tmp && curl -L https://github.com/ocd-scm/ocd-meta/archive/v0.3.0.tar.gz | tar zxf - ; cd ocd-meta-0.3.0
-# run the webhook auth
+# generate all the roles
+(APP=realworld ./ocd-set-auth-eng.sh | grep "create role") | /bin/bash
+# apply it the the first service account
 (APP=realworld ./ocd-set-auth-eng.sh | grep "sa-ocd-$PROJECT") | /bin/bash 
 (./ocd-set-auth-tiller.sh) | /bin/bash
+popd
 ```
 
-
-```
-# JUNK?
-oc policy add-role-to-group system:image-puller $USER -n $ENV_FROM
-```
+**Note:** In the downloaded script is `./ocd-check-eng.sh` that will check the permissions of all three service accounts. You need to follow all of the steps below to setup and permission all three service accounts before trying that script check the permissions. 
 
 Next setup a webhook on Gitea to hit the oc-environment-webhook supplying the secret. We can generate the host/port of the webhook with an oc lookup:
 
@@ -135,26 +134,20 @@ echo "SECRET_NAME=$SECRET_NAME"
 oc set volume dc/webhook-realworld --add --name=sa-secret-volume --mount-path=/sa-secret-volume --secret-name=$SECRET_NAME
 ```
 
-We now need to grant the ability to patch the demo app build config:
+We now need to grant two newly created service accounts more permissions:
 
 ```
+$ oc get sa | grep realworld
+sa-build-webhook-realworld   2         22m
+sa-tag-realworld             2         22m
+```
 
+The new build webhook needs to patch the build config with git tags. The tagger build needs to read and tag images streams. We set those permissions with:
 
-# JUNK
-oc project $PROJECT
-export ENV_TO=$(oc project --short)
-export ENV_FROM=$(oc project --short)
-export ENV_TO_SHORT=eng
-
-oc create role bcreader$ENV_TO_SHORT --verb=get --resource=buildconfigs.build.openshift.io -n $ENV_TO
-oc create role bcpatch$ENV_TO_SHORT --verb=patch --resource=buildconfigs.build.openshift.io -n $ENV_TO
-oc create role bi$ENV_TO_SHORT --verb=create --resource="buildconfigs.build.openshift.io/instantiate" -n $ENV_TO
-
-export USER="system:serviceaccount:$(oc project --short):sa-build-webhook-realworld"
-oc policy add-role-to-user bcreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user bcpatch$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user bi$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-
+```
+# back in the downloaded scripts folder
+cd /tmp/ocd-meta-0.3.0
+(APP=realworld ./ocd-set-auth-eng.sh | grep realworld) | /bin/bash 
 ```
 
 Next, we mound the `sa-tag-realworld` service account secret into the tagger build:
@@ -162,7 +155,8 @@ Next, we mound the `sa-tag-realworld` service account secret into the tagger bui
 ```
 MOUNTABLE_SECRETS='Mountable secrets:'
 SECRET_NAME=$(oc describe sa sa-tag-realworld | sed $(printf 's/./&,/%s' ${#MOUNTABLE_SECRETS}) | awk  'BEGIN{FS=OFS=","} {if ($1 ~ /^[ \t]*$/) $1=ch; else ch=$1} 1'  | grep "$MOUNTABLE_SECRETS" | sed 's/[, ]*//g' | awk -F':' '{print $2}' | grep -v docker | grep token)
-oc patch -n your-eng bc/tag-realworld -p "$(
+echo "SECRET_NAME=$SECRET_NAME"
+oc patch -n $PROJECT bc/tag-realworld -p "$(
 cat <<EOF
 {
     "spec": {
@@ -182,29 +176,16 @@ EOF
 )"
 ```
 
-Next, we need to permit the service account to be able to tag the built image:
-
-```
-oc project your-eng
-export ENV_TO=$(oc project --short)
-export ENV_FROM=$(oc project --short)
-export ENV_TO_SHORT=eng
-export USER="system:serviceaccount:$(oc project --short):sa-tag-realworld"
-oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user imagestreamtagreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-```
-
 Now we can create a webhook on the gitea demo code repo of type 'application/json' for events 'releases' with the URL shown by: 
 
 ```
-oc get route webhook-realworld-react-redux | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
+oc get route webhook-realworld | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
 ```
 
 and with the secret shown by: 
 
 ```
-oc describe dc webhook-realworld-react-redux | grep WEBHOOK_SECRET
+oc describe dc webhook-realworld | grep WEBHOOK_SECRET | awk '{print $2}'
 ```
 
 Now on the gitea web ui go to 'release' create a new release of the demo code starting with 'v' such as 'v0.0.1'. 
