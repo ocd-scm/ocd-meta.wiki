@@ -81,7 +81,6 @@ Check that it has successfully deployed the release which would look something l
 
 ```
 $ helm list | awk -v PROJECT=$PROJECT '$NF==PROJECT{print $0}'
-NAME                    REVISION        UPDATED                         STATUS          CHART                           APP VERSION     NAMESPACE
 your-eng-ocd-webhook    2               Sun Jan 20 01:50:22 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
 ```
 
@@ -119,7 +118,6 @@ If you fire the webhook by pushing to the gitea repo you should see in the logs 
 
 ```
 $ helm list | awk -v PROJECT=$PROJECT '$NF==PROJECT{print $0}'
-NAME                                    REVISION        UPDATED                         STATUS          CHART                           APP VERSION     NAMESPACE
 your-eng-ocd-webhook                    1               Sun Jan 20 03:05:00 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
 your-eng-realworld-react-redux          1               Sun Jan 20 03:05:31 2019        DEPLOYED        ocd-builder-1.0.0                               your-eng
 your-eng-realworld-react-redux-webhook  1               Sun Jan 20 03:05:31 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       your-eng
