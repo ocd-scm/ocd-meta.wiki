@@ -2,34 +2,43 @@
 
 Note that Safari doesn't like the minishift ssl cert you will have to use Chrome to run the web console. 
 
+You can install Minishift and Tiller (the Helm server) on minishift on MacOS with a VirtualBox VM using: 
+
 ```
 brew cask install minishift
 brew install kubernetes-helm
 minishift start --vm-driver virtualbox --cpus 2 --memory 8GB --disk-size 100GB --profile helm211 --openshift-version v3.11.0
 eval $(minishift oc-env)
+# surprise! there is no true superuser by default you have to apply it as an add-on. 
 minishift addon apply admin-user
-# note this isn’t the system admin user you are told about!
+# note as the superuse to install tiller into its own namespace
 oc login -u admin -p admin
+# important! my scripts expect to `export TILLER_NAMESPACE=tiller-namespace` matches this project:
 oc new-project tiller-namespace
+# creat a system account for tiller
 oc create sa tiller
-# in a real-world setup I wouldn't grant Tiller cluster admin I would grant it edit other projects
+# in a real-world set up I wouldn't grant Tiller cluster admin I would grant it edit on specific projects
 oc adm policy add-cluster-role-to-user cluster-admin -z tiller
-# our regular developer user must be able to see teller
+# the default developer user must be able to "see" teller from outside of minishift
 oc create role podreader --verb=get,list,watch --resource=pod -n tiller-namespace
 oc adm policy add-role-to-user podreader developer --role-namespace=tiller-namespace -n tiller-namespace
-# our regular developer user must be able to communicate with tiller
+# our regular developer user must be able to communicate with tiller from outside of minishift
 oc create role portforward --verb=create,get,list,watch --resource=pods/portforward -n tiller-namespace
 oc adm policy add-role-to-user portforward developer --role-namespace=tiller-namespace -n tiller-namespace
-# install tiller
+# install tille
 helm init --service-account tiller --tiller-namespace tiller-namespace
+# Note: you will need to export this env var in every shell you wish to use 'helm list' etc
 export TILLER_NAMESPACE=tiller-namespace
+# Drop down to be our regular dev not superadmin
 oc logout
 oc login -u developer -p developer
 ```
 
+Note that we installed tiller using the super admin login that isn't setup by default. In the last step we logged out and back in again as the default developer user account. 
+
 ## Gitea
 
-We need to fire git webhooks at minishift. This won't work from github.com without opening up ports to the internet. Instead, you can follow the instructions on this wiki to install Gitea in minishift. You will also want to create a personal access token so that you can use http git urls with the access token so that you don't need to provide credentials to read/write the code e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-env.git`
+We need to fire git webhooks at minishift. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to host a Gitea server within minishift. You will also want to create a personal access token so that you don't need to supply a username/password e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-env.git`
 
 Clone the demo app at [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). Create an empty Gitea repo on minishift called `react-redux-realworld-example-app` and push the code into it: 
 
