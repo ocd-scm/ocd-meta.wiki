@@ -1,6 +1,10 @@
 # Gitea On MiniShift
 
-To test git webhooks you can use Gitea installed using the approach at https://github.com/wkulhanek/docker-openshift-gitea i.e., 
+To test git OCD webhooks on Minishift you can use a Gitea server:
+
+> Gitea is a painless self-hosted Git service. It is similar to GitHub, Bitbucket, and Gitlab. Gitea is a fork of Gogs. See the Gitea Announcement blog post to read about the justification for a fork.
+
+We can install it along with a postgres database to store its documents using the approach at https://github.com/wkulhanek/docker-openshift-gitea i.e., 
 
 ```
 # [OPTIONAL] install into its own project
@@ -13,7 +17,7 @@ GITEA_URL="gitea-${PROJECT}.${MINISHIFT_IP}.nip.io"
 oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=${GITEA_URL}
 ```
 
-That guesses the correct HOSTNAME as something like `gitea-ocd-builder.192.168.99.100.nip.io/`. If it guesses wrong simply run:
+That code guesses the correct HOSTNAME as something like `gitea-ocd-builder.192.168.99.100.nip.io/` which includes your local minishift IP address which may be wrong. If it guesses wrong simply run:
 
 ```
 oc delete route/gitea
@@ -23,7 +27,13 @@ oc get routes
 
 That will recreate the right default route URL that you can open in chrome. 
 
-If your locally testing Gitea on Minishift you probably want to use a "personal access token" which is a random GUI rather than an ssh key for your git url for push access, e.g.
+If your locally testing Gitea on Minishift you probably want to use a "personal access token" which is a random GUI rather than an ssh key for your git url for push access: 
+
+You create one on this screen: 
+
+![gitea personal access tokens](https://ocd-scm.github.io/ocd-meta/imgs/gitea-personal-access-token.png)
+
+It only shows you the random UUID token once upon creation then never again. Then you use it as an identity within the HTTP URL of the repo you checkout e.g.
 
 ```
 $ git remote show minishift
@@ -40,3 +50,5 @@ $ git remote show minishift
 ```
 
 Then you can `git push minishift master` local changes into Minishift to test your configuration. 
+
+Note: you can retrofit a token to your gitea or github.com local checkouts with `git remote set-url origin $URL`. 
