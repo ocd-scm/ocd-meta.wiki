@@ -103,13 +103,11 @@ oc project $PROJECT
 pushd /tmp && curl -L https://github.com/ocd-scm/ocd-meta/archive/v0.3.0.tar.gz | tar zxf - ; cd ocd-meta-0.3.0
 # generate all the roles
 (APP=realworld ./ocd-set-auth-eng.sh | grep "create role") | /bin/bash
-# apply it the the first service account
+# apply it to the first service account
 (APP=realworld ./ocd-set-auth-eng.sh | grep "sa-ocd-$PROJECT") | /bin/bash 
 (./ocd-set-auth-tiller.sh) | /bin/bash
 popd
 ```
-
-**Note:** In the downloaded script is `./ocd-check-eng.sh` that will check the permissions of all three service accounts. You need to follow all of the steps below to setup and permission all three service accounts before trying that script check the permissions. 
 
 Next setup a webhook on Gitea to hit the oc-environment-webhook supplying the secret. We can generate the host/port of the webhook with an oc lookup:
 
@@ -196,6 +194,8 @@ cat <<EOF
 EOF
 )"
 ```
+
+**Note:** In the downloaded script is `./ocd-check-eng.sh` that will check the permissions of all three service accounts.  
 
 Now we can create a webhook on the gitea demo code repo of type 'application/json' for events 'releases' with the URL shown by: 
 
