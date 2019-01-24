@@ -135,8 +135,15 @@ your-eng-realworld-react-redux-webhook  1               Sun Jan 20 03:05:31 2019
 Next, we mount the `sa-build-webhook-realworld` service account secret into the deployment configuration of the build webhook:
 
 ```
-MOUNTABLE_SECRETS='Mountable secrets:'
-SECRET_NAME=$(oc describe sa sa-build-webhook-realworld | sed $(printf 's/./&,/%s' ${#MOUNTABLE_SECRETS}) | awk  'BEGIN{FS=OFS=","} {if ($1 ~ /^[ \t]*$/) $1=ch; else ch=$1} 1'  | grep "$MOUNTABLE_SECRETS" | sed 's/[, ]*//g' | awk -F':' '{print $2}' | grep -v docker | grep token)
+#https://codereview.stackexchange.com/a/212095/75693
+SECRET_NAME=$(
+    oc describe sa sa-build-webhook-realworld |
+    awk -F': *' '
+        $2  { KEY=$1 ; VALUE=$2;  }
+        !$2 {          VALUE=$1; }
+        KEY=="Mountable secrets" && VALUE !~ /docker/ { print VALUE }
+    '
+)
 echo "SECRET_NAME=$SECRET_NAME"
 oc set volume dc/webhook-realworld --add --name=sa-secret-volume --mount-path=/sa-secret-volume --secret-name=$SECRET_NAME
 ```
@@ -160,8 +167,15 @@ cd /tmp/ocd-meta-0.3.0
 Next, we mound the `sa-tag-realworld` service account secret into the tagger build:
 
 ```
-MOUNTABLE_SECRETS='Mountable secrets:'
-SECRET_NAME=$(oc describe sa sa-tag-realworld | sed $(printf 's/./&,/%s' ${#MOUNTABLE_SECRETS}) | awk  'BEGIN{FS=OFS=","} {if ($1 ~ /^[ \t]*$/) $1=ch; else ch=$1} 1'  | grep "$MOUNTABLE_SECRETS" | sed 's/[, ]*//g' | awk -F':' '{print $2}' | grep -v docker | grep token)
+#https://codereview.stackexchange.com/a/212095/75693
+SECRET_NAME=$(
+    oc describe sa sa-tag-realworld |
+    awk -F': *' '
+        $2  { KEY=$1 ; VALUE=$2;  }
+        !$2 {          VALUE=$1; }
+        KEY=="Mountable secrets" && VALUE !~ /docker/ { print VALUE }
+    '
+)
 echo "SECRET_NAME=$SECRET_NAME"
 oc patch -n $PROJECT bc/tag-realworld -p "$(
 cat <<EOF
