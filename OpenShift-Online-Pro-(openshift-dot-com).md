@@ -2,11 +2,7 @@
 
 These instructions cover setting up OCD for Git Driven continuous delivery on openshift dot com (note: the GitHub spam engine takes me offline if I create a link to the service!). 
 
-You will need some separate openshift accounts to run the OCD webhooks, and optionally the Slackbot. To do this you need to sign-up for one or more free accounts using email addresses and add them as [collaborators](https://blog.openshift.com/add-collaborators-openshift-online-pro-account/) to your premium account. 
-
 In the example below we use GitHub but we test on Gitea and the webook engine we use should support BitBucket, GitLab, Gogs etc. 
-
-The example blow assumes 3 environments (engineering, staging, live) so you would want to create 3 openshift login that can be used by OCD components in each env for best security. 
 
 ## 0. Setup Logins, Projects, and Git Reps
 
@@ -22,14 +18,12 @@ You also need a git repo to host the Helmfile configuration that you install int
 * `env-your-staging`
 * `env-your-live`
 
-You now need to grant the login that you will use for the OCD webhook the "View" role on your project. Ideally, you would use a login per environment (one each for eng, staging and live) and a separate login for the slackbot. "View Membership" and then "Edit Membership" of those projects and give the login(s) that you will run the 
-
 ## 1. Install Tiller
 
 First, make sure that you download a compatible version of helm (we currently run v2.11.0), and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). Here is a shortcut to do that don't forget to change the project name to your company prefix: 
 
 ```
-oc project your-eng && curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
+oc new-project tiller && curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
 ```
 
 Ensure that the created `tiller` user has `edit` ability to create objects in all of the environments:
@@ -53,16 +47,12 @@ You may want to set the `TILLER_NAMESPACE` via your bash profile.
 The `ocd-environment-webhook` chart installs a git webhook receiver that syncs a set of Helmfiles within git into an openshift project. We install the environment webhook into the engineering environment by running the wizard script: 
 
 ```
-pushd /tmp && oc project your-eng && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.2.0 \
+pushd /tmp && oc project env-your-eng && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.3.0.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-0.3.0 \
 && ./wizard.sh && popd
 ```
 
-The wizard will guess some defaults but let you override them. You need three key pieces of information: 
-
-1. The openshift.com username. See step 0 above to "Edit Membership" of your project to add this account. 
-2. The password for the username. This is so that the webhook can log in to openshift and talk to helm tiller. 
-3. The GIT URL of your `env-your-eng` it repo. This is where you put your Helmfile configuration that is deployed by the environment webhook. 
+The wizard will guess some defaults but let you override them. You need one key piece of information which is the GIT URL of your `env-your-eng` it repo. This is where you put your Helmfile configuration that is deployed by the environment webhook. 
 
 If you have a private repo you may want to use an SSH URL for git else generate a personal access token e.g.:
 
@@ -72,11 +62,10 @@ Once the wizard has run check what it has installed with `helm list`:
 
 ```
 NAME                         	REVISION	UPDATED                 	STATUS  	CHART                        	APP VERSION	NAMESPACE  
-your-eng-ocd-credentials  	1       	Wed Jan  2 21:39:32 2019	DEPLOYED	ocd-secret-1.0.0             	           	your-eng
 your-eng-ocd-webhook      	2       	Thu Jan  3 07:34:18 2019	DEPLOYED	ocd-environment-webhook-1.0.0	           	your-eng
 ```
 
-Two releases have been installed. The chart type of the first release is an `ocd-secret` chart. This is simply a kubernetes secret holding the openshift login details you provided to the wizard. The second instance is of type `ocd-environment-webhook` instance. We will point a GitHub webhook from the `env-your-eng` at this application. When a GitHub webhook event fires from the `env-your-eng` repo into this application it will use the secret details to connect to Helm Tiller and have it install the Helmfile from git. 
+The release instance is of type `ocd-environment-webhook` instance. We will point a GitHub webhook from the `env-your-eng` at this application. When a GitHub webhook event fires from the `env-your-eng` repo into this application it will use the secret details to connect to Helm Tiller and have it install the Helmfile from git. 
 
 ## 3. Setup Up The Demo Build Infrastructure
 
@@ -89,7 +78,7 @@ cd env-your-eng
 wget https://github.com/ocd-scm/ocd-demo-env-build/archive/v1.0.0-M1.tar.gz && tar zxf v1.0.0-M1.tar.gz
 ```
 
-Now edit `./realworld-react-redux/helmfile.yaml` and replace my get URL and name to match yours at [line 28](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L28) and [line 36](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L36). 
+Now edit `./realworld-react-redux/helmfile.yaml` and replace my git URL and name to match yours at [line 28](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L28) and [line 36](https://github.com/ocd-scm/ocd-demo-env-build/blob/015b76f8b1b71423a96a354db6e0095396bdbdef/realworld-react-redux/helmfile.yaml#L36). 
 
 If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the public demo application you can go ahead and load the passphrase for the demo application with: 
 
@@ -107,17 +96,13 @@ EOF
 Before you push up the changes into git lets configure GitHub to fire a push event at our environment webhook. You can look up the hostname with: 
 
 ```
-$ oc get route/ocd-environment
-NAME              HOST/PORT                                                          PATH      SERVICES                  PORT      TERMINATION   WILDCARD
-ocd-environment   ocd-environment-uniqkey-eng.e4ff.pro-eu-west-1.openshiftapps.com             ocd-environment-webhook   <all>                   None
+oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-environment-webhook"}'
 ```
 
 You also need the generated webhook secret that you can lookup with:
 
 ```
-$ oc get dc/ocd-environment-webhook -o yaml | grep -A 1 WEBHOOK_SECRET
-        - name: WEBHOOK_SECRET
-          value: pWTfwHDDw6
+oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 ```
 
 Now in the `env-your-eng` GitHub settings configure a default GitHub webhook event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-environment-webhook`: 
