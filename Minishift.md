@@ -81,8 +81,8 @@ EOF
 Run the wizard to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the demo config (including your personal access token) and using the defaults for the rest:
 
 ```
-pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.3.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.3.0 \
+pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.4.0.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-0.4.0 \
 && ./wizard.sh && popd
 ``` 
 
@@ -91,22 +91,6 @@ Check that it has successfully deployed the release which would look something l
 ```
 $ helm list | awk -v PROJECT=$PROJECT '$NF==PROJECT{print $0}'
 your-eng-ocd-webhook    2               Sun Jan 20 01:50:22 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
-```
-
-Now we need to grant permissions to the service account that the webhook is running for it to alter the environment. This includes installing charts via tiller and manipulating imagestreams: 
-
-```
-oc login -u admin -p admin
-oc project $PROJECT
-
-# download the scripts
-pushd /tmp && curl -L https://github.com/ocd-scm/ocd-meta/archive/v0.3.0.tar.gz | tar zxf - ; cd ocd-meta-0.3.0
-# generate all the roles
-(APP=realworld ./ocd-set-auth-eng.sh | grep "create role") | /bin/bash
-# apply it to the first service account
-(APP=realworld ./ocd-set-auth-eng.sh | grep "sa-ocd-$PROJECT") | /bin/bash 
-(./ocd-set-auth-tiller.sh) | /bin/bash
-popd
 ```
 
 Next setup a webhook on Gitea to hit the oc-environment-webhook supplying the secret. We can generate the host/port of the webhook with an oc lookup:
@@ -156,10 +140,19 @@ sa-tag-realworld             2         22m
 
 The new build webhook needs to patch the build config with git tags. The tagger build needs to read and tag images streams. We set those permissions with:
 
+
 ```
-# back in the downloaded scripts folder
-cd /tmp/ocd-meta-0.3.0
+oc login -u admin -p admin
+oc project $PROJECT
+# download the scripts
+pushd /tmp && curl -L https://github.com/ocd-scm/ocd-meta/archive/v0.3.0.tar.gz | tar zxf - ; cd ocd-meta-0.3.0
+# generate all the roles
+(APP=realworld ./ocd-set-auth-eng.sh | grep "create role") | /bin/bash
+# apply it to the app webhook service account
 (APP=realworld ./ocd-set-auth-eng.sh | grep realworld) | /bin/bash 
+popd
+oc logout
+oc login -u developer -p developer
 ```
 
 Next, we mound the `sa-tag-realworld` service account secret into the tagger build:
