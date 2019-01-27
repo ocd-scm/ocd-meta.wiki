@@ -38,7 +38,7 @@ Note that we installed tiller using the super admin login that isn't setup by de
 
 ## Gitea
 
-We need to fire git webhooks at minishift. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to host a Gitea server within minishift. You will also want to create a personal access token so that you don't need to supply a username/password e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-env.git`
+We need to fire git webhooks at minishift. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to host a Gitea server within minishift. You will also want to create a personal access token so that you don't need to supply a username/password e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-eng.git`
 
 Clone the demo app at [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). Create an empty Gitea repo on minishift called `react-redux-realworld-example-app` and push the code into it: 
 
@@ -47,6 +47,7 @@ git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip
 git push minishift master
 ```
 
+
 Clone the demo config repo at [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build). Create an empty Gitea repo on minishift called `env-eng` and push the demo config into it: 
 
 ```
@@ -54,7 +55,7 @@ git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip
 git push minishift master
 ```
 
-Edit the config file `./realworld-react-redux/envvars` to point to your gitea copy of the demo code, commit and push it up to gitea.  
+Edit the config file `./realworld-react-redux/envvars` in your `env-eng` to point to your gitea copy of the `realworld` repo. This is so that you build can your own version of the demo code from your own git release tags using your own gitea release webhooks events. Now commit this change to the config repo and push it up to gitea. 
 
 ## Initialize The Engineering Environment
 
