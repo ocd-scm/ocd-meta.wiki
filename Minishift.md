@@ -115,22 +115,6 @@ your-eng-realworld-react-redux          1               Sun Jan 20 03:05:31 2019
 your-eng-realworld-react-redux-webhook  1               Sun Jan 20 03:05:31 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       your-eng
 ```
 
-Next, we mount the `sa-build-webhook-realworld` service account secret into the deployment configuration of the build webhook:
-
-```
-#https://codereview.stackexchange.com/a/212095/75693
-SECRET_NAME=$(
-    oc describe sa sa-build-webhook-realworld |
-    awk -F': *' '
-        $2  { KEY=$1 ; VALUE=$2;  }
-        !$2 {          VALUE=$1; }
-        KEY=="Mountable secrets" && VALUE !~ /docker/ { print VALUE }
-    '
-)
-echo "SECRET_NAME=$SECRET_NAME"
-oc set volume dc/webhook-realworld --add --name=sa-secret-volume --mount-path=/sa-secret-volume --secret-name=$SECRET_NAME
-```
-
 We now need to grant two newly created service accounts more permissions:
 
 ```
