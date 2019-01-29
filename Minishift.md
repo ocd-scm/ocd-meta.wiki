@@ -149,7 +149,7 @@ SECRET_NAME=$(
     awk -F': *' '
         $2  { KEY=$1 ; VALUE=$2;  }
         !$2 {          VALUE=$1; }
-        KEY=="Mountable secrets" && VALUE !~ /docker/ { print VALUE }
+        KEY=="Mountable secrets" && VALUE !~ /docker/ { gsub(/^[ \t]+/, "", VALUE);print VALUE }
     '
 )
 echo "SECRET_NAME=$SECRET_NAME"
