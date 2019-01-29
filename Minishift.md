@@ -40,7 +40,7 @@ Note that we installed tiller using the super admin login that isn't setup by de
 
 We need to fire git webhooks at minishift. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to host a Gitea server within minishift. You will also want to create a personal access token so that you don't need to supply a username/password e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-eng.git`
 
-Clone the demo app at [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). Create an empty Gitea repo on minishift called `react-redux-realworld-example-app` and push the code into it: 
+Clone the demo app at [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). Create an empty Gitea repo on minishift called `realworld-react-redux` (note the shorter name!) and push the code into it: 
 
 ```
 git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/your/react-redux-realworld-example-app
