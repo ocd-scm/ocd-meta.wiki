@@ -115,66 +115,6 @@ your-eng-realworld-react-redux          1               Sun Jan 20 03:05:31 2019
 your-eng-realworld-react-redux-webhook  1               Sun Jan 20 03:05:31 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       your-eng
 ```
 
-We now need to grant two newly created service accounts more permissions:
-
-```
-$ oc get sa | grep realworld
-sa-build-webhook-realworld   2         22m
-sa-tag-realworld             2         22m
-```
-
-The new build webhook needs to patch the build config with git tags. The tagger build needs to read and tag images streams. We set those permissions with:
-
-
-```
-oc login -u admin -p admin
-oc project $PROJECT
-# download the scripts
-pushd /tmp && curl -L https://github.com/ocd-scm/ocd-meta/archive/v0.3.0.tar.gz | tar zxf - ; cd ocd-meta-0.3.0
-# generate all the roles
-(APP=realworld ./ocd-set-auth-eng.sh | grep "create role") | /bin/bash
-# apply it to the app webhook service account
-(APP=realworld ./ocd-set-auth-eng.sh | grep realworld) | /bin/bash 
-popd
-oc logout
-oc login -u developer -p developer
-```
-
-Next, we mound the `sa-tag-realworld` service account secret into the tagger build:
-
-```
-#https://codereview.stackexchange.com/a/212095/75693
-SECRET_NAME=$(
-    oc describe sa sa-tag-realworld |
-    awk -F': *' '
-        $2  { KEY=$1 ; VALUE=$2;  }
-        !$2 {          VALUE=$1; }
-        KEY=="Mountable secrets" && VALUE !~ /docker/ { gsub(/^[ \t]+/, "", VALUE);print VALUE }
-    '
-)
-echo "SECRET_NAME=$SECRET_NAME"
-oc patch -n $PROJECT bc/tag-realworld -p "$(
-cat <<EOF
-{
-    "spec": {
-        "source": {
-            "secrets": [
-                {
-                    "secret": {
-                        "name": "$SECRET_NAME"
-                    },
-                    "destinationDir": "/sa-secret-volume"
-                }
-            ]
-        }
-    }
-}
-EOF
-)"
-```
-
-**Note:** In the downloaded script is `./ocd-check-eng.sh` that will check the permissions of all three service accounts.  
-
 Now we can create a webhook on the gitea demo code repo of type 'application/json' for events 'releases' with the URL shown by: 
 
 ```
