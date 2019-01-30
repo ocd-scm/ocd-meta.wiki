@@ -180,9 +180,9 @@ $ helm list --namespace=your-eng
 Service account permission:
 
 ```
-export USER="system:serviceaccount:env-staging:sa-ocd-env-staging"
-export ENV_FROM=env-build
-export ENV_TO=env-staging
+export USER="system:serviceaccount:your-staging:sa-ocd-your-staging"
+export ENV_FROM=your-eng
+export ENV_TO=your-staging
 export ENV_TO_SHORT=staging
 export TILLER_NAMESPACE=tiller-namespace
 
