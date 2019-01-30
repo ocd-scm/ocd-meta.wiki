@@ -200,8 +200,8 @@ oc policy add-role-to-user imagestreamwrite$ENV_TO_SHORT $USER --role-namespace=
 oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user secretreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 
-oc policy add-role-to-user imagestreamreader $USER --role-namespace=ENV_FROM -n ENV_FROM
-oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=ENV_FROM -n ENV_FROM
+oc policy add-role-to-user imagestreamreader $USER --role-namespace=$ENV_FROM -n $ENV_FROM
+oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=$ENV_FROM -n $ENV_FROM
 
 oc adm policy add-role-to-user podreader $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
 oc adm policy add-role-to-user portforward $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
@@ -230,8 +230,8 @@ oc policy add-role-to-user imagestreamwrite$ENV_TO_SHORT $USER --role-namespace=
 oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 oc policy add-role-to-user secretreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
 
-oc policy add-role-to-user imagestreamreader $USER --role-namespace=ENV_FROM -n ENV_FROM
-oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=ENV_FROM -n ENV_FROM
+oc policy add-role-to-user imagestreamreader $USER --role-namespace=$ENV_FROM -n $ENV_FROM
+oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=$ENV_FROM -n $ENV_FROM
 
 oc adm policy add-role-to-user podreader $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
 oc adm policy add-role-to-user portforward $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
