@@ -20,11 +20,16 @@ oc create sa tiller
 # in a real-world set up I wouldn't grant Tiller cluster admin I would grant it edit on specific projects
 oc adm policy add-cluster-role-to-user cluster-admin -z tiller
 # the default developer user must be able to "see" teller from outside of minishift
+oc policy add-role-to-user view developer -n tiller-namespace
 oc create role podreader --verb=get,list,watch --resource=pod -n tiller-namespace
 oc adm policy add-role-to-user podreader developer --role-namespace=tiller-namespace -n tiller-namespace
 # our regular developer user must be able to communicate with tiller from outside of minishift
 oc create role portforward --verb=create,get,list,watch --resource=pods/portforward -n tiller-namespace
 oc adm policy add-role-to-user portforward developer --role-namespace=tiller-namespace -n tiller-namespace
+# our regular develpoer should see that the roles are installed when running the wizard to not get warnings
+oc create role rolereader --verb=get,list,watch --resource=roles -n tiller-namespace
+oc adm policy add-role-to-user rolereader developer --role-namespace=tiller-namespace -n tiller-namespace
+
 # install tille
 helm init --service-account tiller --tiller-namespace tiller-namespace
 # Note: you will need to export this env var in every shell you wish to use 'helm list' etc
@@ -234,4 +239,6 @@ oc adm policy add-role-to-user portforward $USER --role-namespace=$TILLER_NAMESP
 
 ### Troubleshooting
 
-I have seen `forbidden permission denied` errors saying `no RBAC` and `use x can y z`.  Then looking at `oc policy who-can y z` it says user x can do that. Doing `minishift stop` then starting it up again seems to put things back into a consistent state. 
+wizard.sh errors saying `Error from server (Forbidden): .. User "developer"` can happen after restarting minishift as the permission don't seem to flush to etcd properly on restart. You need to go back to the minishift setup instruction and rerun the commands to permission the developer user. 
+
+Webhook log `forbidden permission denied` errors saying `no RBAC` and `use x can y z`.  If you look at `oc policy who-can y z` it says user x can do that. Doing `minishift stop` then starting it up again seems to put things back into a consistent state. 
