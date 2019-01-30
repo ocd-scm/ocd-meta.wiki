@@ -47,7 +47,6 @@ git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip
 git push minishift master
 ```
 
-
 Clone the demo config repo at [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build). Create an empty Gitea repo on minishift called `env-eng` and push the demo config into it: 
 
 ```
@@ -79,7 +78,7 @@ stringData:
 EOF
 ```
 
-Run the wizard to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the demo config (including your personal access token) and using the defaults for the rest:
+Run the ocd-environment-webhook `wizard.sh` to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the demo config (including your personal access token) and using the defaults for the rest:
 
 ```
 pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.4.0.tar.gz | tar zxf - \
@@ -129,7 +128,49 @@ oc describe dc webhook-realworld | grep WEBHOOK_SECRET | awk '{print $2}'
 
 Now on the gitea web ui go to 'release' create a new release of the demo code starting with 'v' such as 'v0.0.1'. 
 
-## Staging Permissions
+## Staging Environment
+
+Clone the staging config repo at [ocd-scm/ocd-demo-env-staging](https://github.com/ocd-scm/ocd-demo-env-staging). Create an empty Gitea repo on minishift called `env-eng` and push the demo config into it: 
+
+```
+git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/your/env-staging
+git push minishift master
+```
+
+Set up the openshift project and load the GPG passphrase to decrypt config secrets:
+
+```
+export PROJECT=your-staging
+oc new-project $PROJECT
+oc create -f - <<EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: openshift-passphrase
+stringData:
+  passphrase: 026Kwzeu+8OyC6VyfWJM
+EOF
+```
+
+Obviously, you would create your own passphrase protected GPG key but that one is what is used in the demo git repo you uploaded into Gitea.
+
+Run the ocd-environment-webhook `wizard.sh` to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the demo config (including your personal access token) and using the defaults for the rest. 
+
+Now print out the webhook URL and secret to configure a gitea webhook to fire config changes into our project:
+
+```
+# print the URL
+oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-environment-webhook"}'
+# print the webhook secret
+oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
+```
+
+In Gitea setup a new webhook on the `your-staging` of type json repo using the URL and secret printed by those commands. Hit the 'Test Webhook' button and watch the logs of the webhook to see it run. Check what it installs:
+
+```
+$ helm list --namespace=your-eng
+
+```
 
 Service account permission:
 
@@ -190,3 +231,7 @@ oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=ENV_FROM 
 oc adm policy add-role-to-user podreader $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
 oc adm policy add-role-to-user portforward $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
 ```
+
+### Troubleshooting
+
+I have seen `forbidden permission denied` errors saying `no RBAC` and `use x can y z`.  Then looking at `oc policy who-can y z` it says user x can do that. Doing `minishift stop` then starting it up again seems to put things back into a consistent state. 
