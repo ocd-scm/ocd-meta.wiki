@@ -181,6 +181,14 @@ your-eng-realworld-webhook      1               Sun Jan 27 07:36:19 2019        
 
 ```
 
+We should also see the new app deploy and the url to open up the running app is shown by:
+
+```
+$ oc get route realworld-react-redux | awk '{print $2}'
+HOST/PORT
+realworld-react-redux-your-staging.192.168.99.100.nip.io
+```
+
 ## Live Permissions
 
 ```
