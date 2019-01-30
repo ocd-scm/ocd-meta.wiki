@@ -198,7 +198,7 @@ export ENV_TO=env-live
 export ENV_TO_SHORT=live
 export TILLER_NAMESPACE=tiller-namespace
 
-oc policy add-role-to-group system:image-puller $USER -n $ENV_FROM
+oc policy add-role-to-user system:image-puller $USER -n $ENV_FROM
 
 oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreams.image.openshift.io -n $ENV_TO
 oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
