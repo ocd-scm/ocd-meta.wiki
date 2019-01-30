@@ -30,13 +30,10 @@ oc adm policy add-role-to-user portforward developer --role-namespace=tiller-nam
 oc create role rolereader --verb=get,list,watch --resource=roles -n tiller-namespace
 oc adm policy add-role-to-user rolereader developer --role-namespace=tiller-namespace -n tiller-namespace
 
-# install tille
+# install tiller
 helm init --service-account tiller --tiller-namespace tiller-namespace
 # Note: you will need to export this env var in every shell you wish to use 'helm list' etc
 export TILLER_NAMESPACE=tiller-namespace
-# Drop down to be our regular dev not superadmin
-oc logout
-oc login -u developer -p developer
 ```
 
 Note that we installed tiller using the super admin login that isn't setup by default. In the last step we logged out and back in again as the default developer user account. 
@@ -83,11 +80,11 @@ stringData:
 EOF
 ```
 
-Run the ocd-environment-webhook `wizard.sh` to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the demo config (including your personal access token) and using the defaults for the rest:
+Run the ocd-environment-webhook `wizard.sh` to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the demo config (including your personal access token). You will be asked for the name of the build image namespace which is the current project. Use the defaults for the rest:
 
 ```
-pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.4.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.4.0 \
+pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.5.0.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-0.5.0 \
 && ./wizard.sh && popd
 ``` 
 
@@ -135,7 +132,7 @@ Now on the gitea web ui go to 'release' create a new release of the demo code st
 
 ## Staging Environment
 
-Clone the staging config repo at [ocd-scm/ocd-demo-env-staging](https://github.com/ocd-scm/ocd-demo-env-staging). Create an empty Gitea repo on minishift called `env-eng` and push the demo config into it: 
+Clone the staging config repo at [ocd-scm/ocd-demo-env-staging](https://github.com/ocd-scm/ocd-demo-env-staging). Create an empty Gitea repo on minishift called `env-staging` and push the demo config into it: 
 
 ```
 git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/your/env-staging
@@ -159,7 +156,7 @@ EOF
 
 Obviously, you would create your own passphrase protected GPG key but that one is what is used in the demo git repo you uploaded into Gitea.
 
-Run the ocd-environment-webhook `wizard.sh` to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the demo config (including your personal access token) and using the defaults for the rest. 
+Run the ocd-environment-webhook `wizard.sh` to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the staging config (including your personal access token). Set the build namespace to be `your-eng` and use the defaults for the rest. 
 
 Now print out the webhook URL and secret to configure a gitea webhook to fire config changes into our project:
 
@@ -173,7 +170,7 @@ oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 In Gitea setup a new webhook on the `your-staging` of type json repo using the URL and secret printed by those commands. Hit the 'Test Webhook' button and watch the logs of the webhook to see it run. Check what it installs:
 
 ```
-$ helm list --namespace=your-eng
+$ helm list --namespace=your-staging
 NAME                            REVISION        UPDATED                         STATUS          CHART                           APP VERSION     NAMESPACE
 your-eng-ocd-webhook            1               Sun Jan 27 07:35:48 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
 your-eng-realworld              1               Sun Jan 27 07:36:19 2019        DEPLOYED        ocd-builder-1.0.0                               your-eng
@@ -189,34 +186,66 @@ HOST/PORT
 realworld-react-redux-your-staging.192.168.99.100.nip.io
 ```
 
-## Live Permissions
+## Live Setup
+
+This is identical to the staging setup. We recommend a repo per environment as git repo permission are on a repo level and you might want to restrict who is writing to the production git repo when it is automatically deployed. We should also note that config and secrets don't flow between environments so branches are not an entirely natural solution. 
 
 ```
-export USER="system:serviceaccount:env-live:sa-ocd-env-live"
-export ENV_FROM=env-build
-export ENV_TO=env-live
-export ENV_TO_SHORT=live
-export TILLER_NAMESPACE=tiller-namespace
+oc new-project your-live
+```
 
-oc policy add-role-to-user system:image-puller $USER -n $ENV_FROM
+Clone the staging config repo at [ocd-scm/ocd-demo-env-live](https://github.com/ocd-scm/ocd-demo-env-live). Create an empty Gitea repo on minishift called `env-live` and push the demo config into it: 
 
-oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreams.image.openshift.io -n $ENV_TO
-oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
-oc create role imagestreamwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
-oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
-oc create role secretreader$ENV_TO_SHORT --verb=get,list,watch --resource=secrets -n $ENV_TO
+```
+git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/your/env-staging
+git push minishift master
+```
 
-oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user imagestreamtagreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user imagestreamwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user secretreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
+Set up the openshift project and load the GPG passphrase to decrypt config secrets:
 
-oc policy add-role-to-user imagestreamreader $USER --role-namespace=$ENV_FROM -n $ENV_FROM
-oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=$ENV_FROM -n $ENV_FROM
+```
+export PROJECT=your-live
+oc new-project $PROJECT
+oc create -f - <<EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: openshift-passphrase
+stringData:
+  passphrase: 026Kwzeu+8OyC6VyfWJM
+EOF
+```
 
-oc adm policy add-role-to-user podreader $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
-oc adm policy add-role-to-user portforward $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
+Obviously, you would create your own passphrase protected GPG key but that one is what is used in the demo git repo you uploaded into Gitea.
+
+Run the ocd-environment-webhook `wizard.sh` to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the live config (including your personal access token). You will also need to set the build namespace to be `your-eng` and use the defaults for the rest. 
+
+Now print out the webhook URL and secret to configure a gitea webhook to fire config changes into our project:
+
+```
+# print the URL
+oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-environment-webhook"}'
+# print the webhook secret
+oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
+```
+
+In Gitea setup a new webhook on the `your-live` of type json repo using the URL and secret printed by those commands. Hit the 'Test Webhook' button and watch the logs of the webhook to see it run. Check what it installs:
+
+```
+$ helm list --namespace=your-live
+NAME                            REVISION        UPDATED                         STATUS          CHART                           APP VERSION     NAMESPACE
+your-eng-ocd-webhook            1               Sun Jan 27 07:35:48 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
+your-eng-realworld              1               Sun Jan 27 07:36:19 2019        DEPLOYED        ocd-builder-1.0.0                               your-eng
+your-eng-realworld-webhook      1               Sun Jan 27 07:36:19 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       your-eng
+
+```
+
+We should also see the new app deploy and the url to open up the running app is shown by:
+
+```
+$ oc get route realworld-react-redux | awk '{print $2}'
+HOST/PORT
+realworld-react-redux-your-staging.192.168.99.100.nip.io
 ```
 
 ### Troubleshooting
