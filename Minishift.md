@@ -174,37 +174,11 @@ In Gitea setup a new webhook on the `your-staging` of type json repo using the U
 
 ```
 $ helm list --namespace=your-eng
+NAME                            REVISION        UPDATED                         STATUS          CHART                           APP VERSION     NAMESPACE
+your-eng-ocd-webhook            1               Sun Jan 27 07:35:48 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
+your-eng-realworld              1               Sun Jan 27 07:36:19 2019        DEPLOYED        ocd-builder-1.0.0                               your-eng
+your-eng-realworld-webhook      1               Sun Jan 27 07:36:19 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       your-eng
 
-```
-
-Service account permission:
-
-```
-export USER="system:serviceaccount:your-staging:sa-ocd-your-staging"
-export ENV_FROM=your-eng
-export ENV_TO=your-staging
-export ENV_TO_SHORT=staging
-export TILLER_NAMESPACE=tiller-namespace
-
-oc policy add-role-to-user system:image-puller $USER -n $ENV_FROM
-
-oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreams.image.openshift.io -n $ENV_TO
-oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
-oc create role imagestreamwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
-oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
-oc create role secretreader$ENV_TO_SHORT --verb=get,list,watch --resource=secrets -n $ENV_TO
-
-oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user imagestreamtagreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user imagestreamwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user imagestreamtagwrite$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-oc policy add-role-to-user secretreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
-
-oc policy add-role-to-user imagestreamreader $USER --role-namespace=$ENV_FROM -n $ENV_FROM
-oc policy add-role-to-user imagestreamtagreader $USER --role-namespace=$ENV_FROM -n $ENV_FROM
-
-oc adm policy add-role-to-user podreader $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
-oc adm policy add-role-to-user portforward $USER --role-namespace=$TILLER_NAMESPACE -n $TILLER_NAMESPACE
 ```
 
 ## Live Permissions
