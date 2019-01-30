@@ -191,7 +191,7 @@ oc policy add-role-to-group system:image-puller $USER -n $ENV_FROM
 oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreams.image.openshift.io -n $ENV_TO
 oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
 oc create role imagestreamwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
-oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource= imagestreamtags.image.openshift.io -n $ENV_TO
+oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
 oc create role secretreader$ENV_TO_SHORT --verb=get,list,watch --resource=secrets -n $ENV_TO
 
 oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
@@ -221,7 +221,7 @@ oc policy add-role-to-group system:image-puller $USER -n $ENV_FROM
 oc create role imagestreamreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreams.image.openshift.io -n $ENV_TO
 oc create role imagestreamtagreader$ENV_TO_SHORT --verb=get,list,watch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
 oc create role imagestreamwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreams.image.openshift.io -n $ENV_TO
-oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource= imagestreamtags.image.openshift.io -n $ENV_TO
+oc create role imagestreamtagwrite$ENV_TO_SHORT --verb=create,update,patch --resource=imagestreamtags.image.openshift.io -n $ENV_TO
 oc create role secretreader$ENV_TO_SHORT --verb=get,list,watch --resource=secrets -n $ENV_TO
 
 oc policy add-role-to-user imagestreamreader$ENV_TO_SHORT $USER --role-namespace=$ENV_TO -n $ENV_TO
