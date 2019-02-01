@@ -1,7 +1,20 @@
 ### Minishift on MacOS
 
-Note that Safari doesn't like the minishift ssl cert you will have to use Chrome to run the web console. 
+These instructions show how to set up an engineering (build) environment, a staging (test) environment, and a live environment on minishift that runs a reactjs app from [realworld.io](https://github.com/gothinkster/realworld). There is another set of instructions that show how to run the same demo on openshift online pro using github to host all the sample configuration. 
 
+Here is a diagram of the top level components of the OCD demo:
+
+![minishift components](https://ocd-scm.github.io/ocd-meta/imgs/minishift.png)
+
+In the diagram:
+
+1. We will install Gitea an opensource git server that works like github within minishift. It will fire webhook events to drive installing configuration from git push event and start app builds from git release (tag) events. 
+1. We will install one instance of `ocd-environment-webhook` per logical environment. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out our config rep and runs [helmfile](https://github.com/roboll/helmfile) to install and upgrade our applications.   
+2. We will run on an instance of Tiller the Helm server. This will install all the OCD releases defined in the helmfile.yaml file in our environment git repo. These are git webhook handlers, builds that create container images based on git release (tag) events, deployments to run our tagged containers, as well as secrets and config maps that configure our apps. 
+
+## Helm Tiller on Minishift
+
+Note that Safari doesn't like the minishift ssl cert you will have to use Chrome to run the web console. 
 You can install Minishift and Tiller (the Helm server) on minishift on MacOS with a VirtualBox VM using: 
 
 ```
@@ -36,16 +49,17 @@ helm init --service-account tiller --tiller-namespace tiller-namespace
 export TILLER_NAMESPACE=tiller-namespace
 ```
 
-Note that we installed tiller using the super admin login that isn't setup by default. In the last step we logged out and back in again as the default developer user account. 
+Note that we installed tiller using the super admin login that isn't setup by default. Below we will do all the installs as the superadmin. Obviously, on a real openshift cluster you would only grant edit or admin writes to developers to specific openshift projects. The openshift online pro version of these instructions show how to set up and run OCD on a multitenant cluster as a normal user. 
 
-## Gitea
+## Gitea on Minishift
 
-We need to fire git webhooks at minishift. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to host a Gitea server within minishift. You will also want to create a personal access token so that you don't need to supply a username/password e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-eng.git`
+We need to fire and catch git webhooks events. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to host a Gitea server within minishift. You will also want to create a personal access token so that you don't need to supply a username/password e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-eng.git`
 
-Clone the demo app at [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). Create an empty Gitea repo on minishift called `realworld-react-redux` (note the shorter name!) and push the code into it: 
+After you have installed Gitea using the instruction on this wiki clone the demo app at [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app) to your laptop. Create an empty Gitea repo on minishift called `realworld-react-redux` (use this shorter name!) and push the code into Gitea: 
 
 ```
-git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/your/react-redux-realworld-example-app
+# note! look in the minishift webconsole to see the hostname used by gitea
+git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/<you>/react-redux-realworld
 git push minishift master
 ```
 
@@ -60,7 +74,7 @@ Edit the config file `./realworld-react-redux/envvars` in your `env-eng` to poin
 
 ## Initialize The Engineering Environment
 
-Set an env var to be your project name:
+Okay, now we have the prerequisite components we can set up an engineering (build) environment. Set an env var to be your project name:
 
 ```
 export PROJECT=your-eng
