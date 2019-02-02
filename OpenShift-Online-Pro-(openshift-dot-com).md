@@ -131,17 +131,55 @@ git commit -m "initial commit"
 git push
 ```
 
-It should check out the Hemlfile from the git repo and run it. This will install three additional charts: 
+It should check out the Hemlfile from the git repo and run it. The checkout might take tens of seconds. At the end you should see `cowsay` saying its all done:
+
+```
+SECRET_NAME=sa-tag-realworld-token-7mxvw
+buildconfig.build.openshift.io/tag-realworld patched
+ ___________
+< All done! >
+ -----------
+        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
+                ||----w |
+                ||     ||
++ popd
+/opt/app-root/work
++ read YAML
+
+[webhook] 2019/02/02 10:20:50 [cc99bd] finished handling ocd-environment-webhook
+```
+
+This will install three additional charts: 
 
 ```
 $ helm list
 NAME                         	REVISION	UPDATED                 	STATUS  	CHART                        	APP VERSION	NAMESPACE  
-ocd-builder-credentials      	1       	Thu Jan  3 20:19:06 2019	DEPLOYED	ocd-secret-1.0.0             	           	uniqkey-eng
-realworld-react-redux        	2       	Thu Jan  3 21:12:19 2019	DEPLOYED	ocd-builder-1.0.0            	           	uniqkey-eng
-realworld-react-redux-webhook	1       	Thu Jan  3 20:19:06 2019	DEPLOYED	ocd-builder-webhook-1.0.0    	           	uniqkey-eng
+your-eng-ocd-webhook         1               Fri Feb  1 21:56:51 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
+your-eng-realworld           1               Sat Feb  2 10:20:47 2019        DEPLOYED        ocd-builder-1.0.0                               your-eng
+your-eng-realworld-webhook   1               Sat Feb  2 10:20:46 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       your-eng
 ```
 
-The `realworld-react-redux` release is of chart type `ocd-builder`. This installs a normal openshift s2i builder `BuildConfig` object that will build your fork of `simbo1905/react-redux-realworld-example-app` into a container image within the internal container registry. Typically you would configure a GitHub webhook URL to fire at that object to build your code when you push to your code. The catch is that regular `BuildConfig` objects only build a branches they cannot build tags. To compensate for that the `realworld-react-redux-webhook` will perform a regex match on GitHub webhook release events. It will then use the `ocd-builder-credentials` to log in and reconfigure the `BuildConfig` to build the release tag your release event created in GitHub. 
+If the two new releases were not installed check for errors on the logs above the `cowsay` output. We have the env webhook the wizard installed but now also two new releases that were in our helmfile. If we look at the char types one is a builder release and the other is a builder webhook release. 
+
+Lets see what deployments and builds are now installed:
+
+```
+$ oc get bc && oc get dc
+NAME            TYPE      FROM         LATEST
+realworld       Source    Git@master   1
+tag-realworld   Source    Git          2
+NAME                      REVISION   DESIRED   CURRENT   TRIGGERED BY
+ocd-environment-webhook   1          1         1         config,image(ocd-environment-webhook:latest)
+webhook-realworld         1          1         1         config,image(webhook-realworld:latest)
+```
+
+We have two builds. A normal s2i build that will build or realworld app and a `tag-` build that will apply a container tag to the output of the regular build. We have two deployments. The env webhook that we installed with the wizard but also a webhook that will trigger a build of our realworld app when we apply a git tag or made a github release of our realworld codebase. 
+
+Now we are going to set up GitHub to fire release events from our demo code app that we will catch to make a container image of that code and apply the same tag to the container: 
+
+![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-builder-webhook-sequence.png) 
 
 Lets go ahead and configure a GitHub release event webhook. You can look up the hostname with: 
 
