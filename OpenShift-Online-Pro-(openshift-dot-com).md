@@ -1,6 +1,6 @@
 ## Overview 
 
-These instructions cover setting up OCD for Git Driven continuous delivery on openshift dot com (note: the GitHub spam engine takes me offline if I create a link to the service!). The free starter subscription on that service doesn't let you setup multiple projects so you cannot run all of the steps below to show promotion of code between projects. There is another version of this demo that uses minishift on your local laptop. You might want to explore OCD on minishift before paying for a pro subscription at openshift online. 
+These instructions cover running the OCD demo for Git Driven continuous delivery on openshift dot com (note: the GitHub spam engine takes me offline if I create a link to the service!). The free starter subscription on that service doesn't let you setup multiple projects so you cannot run all of the steps below to show promotion of code between projects. There is another version of this demo that uses minishift on your local laptop. You might want to explore OCD on minishift before paying for a pro subscription at openshift online. 
 
 Here is a sequence diagram of the components that we will install into each project that represents a logical environment:
 
