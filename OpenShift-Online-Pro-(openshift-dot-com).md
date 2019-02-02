@@ -232,11 +232,11 @@ In the demo env the regex is `v.*` so create a release in your fork of the demo 
 
 ## 4. Setup Up The Staging Environment
 
-The staging environment will be the `your-staging` project. We first need to grant permission for `tiller` which is a service account in the `you-env` namespace edit permissions to objects in the `your-staging` namespace: 
+The staging environment will be the `your-staging` project. First, make tiller an admin so it can both edit config and grant roles to service accounts in the `your-staging` project:
 
 ```
 oc project your-staging
-oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:tiller -n uniqkey-staging
+oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:tiller -n your-staging
 ```
 
 Now run the wizard to have it sync the stating git repo. This is exactly how we initialised the engineering project above but giving it a different git url to sync `your-eng`: 
@@ -308,13 +308,15 @@ Now when we push to the `env-your-staging` repo the webhook should fire and depl
 git add * .git* && git commit -m "initial commit" && git push
 ```
 
-## 4. Setup Up The Demo Live Environment
+## 4. Set Up The Demo Live Environment
 
-We follow an identical process for the `your-live` live environment. First, make tiller an editor:
+We follow an identical process for the `your-live` live environment. First, make tiller an admin so it can both edit config and grant roles to service accounts in the `your-live` namespace: 
 
 ```
-oc project your-live && oc policy add-role-to-user edit "system:serviceaccount:${TILLER_NAMESPACE}:tiller"
+oc project your-live
+oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:tiller -n your-staging
 ```
+
 
 Now install the `ocd-environment-webhook` giving it the Git details to deploy from the `env-your-live` repo: 
 
