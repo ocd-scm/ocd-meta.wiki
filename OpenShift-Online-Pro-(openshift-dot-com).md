@@ -226,15 +226,16 @@ In the demo env the regex is `v.*` so create a release in your fork of the demo 
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-image-stream-tag.png)  
 
-## 4. Setup Up The Staging Build Infrastructure
+## 4. Setup Up The Staging Environment
 
 The staging environment will be the `your-staging` project. We first need to grant permission for `tiller` which is a service account in the `you-env` namespace edit permissions to objects in the `your-staging` namespace: 
 
 ```
-oc project your-staging && oc policy add-role-to-user edit "system:serviceaccount:${TILLER_NAMESPACE}:tiller"
+oc project your-staging
+oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:tiller -n uniqkey-staging
 ```
 
-Now we change to the staging project and run the wizard to have it sync the stating git repo. This is exactly how we initialised the engineering project above but giving it a different git url to sync `env-your-staging`: 
+Now run the wizard to have it sync the stating git repo. This is exactly how we initialised the engineering project above but giving it a different git url to sync `your-eng`: 
 
 ```
 oc project your-staging
@@ -246,32 +247,20 @@ pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive
 Here is a sample run:
 
 ```
-The git repo url (consider using a person access token)? https://8e3535718c9de006a9097d6a590f5cd652b0bb6e@github.com/UniqKey/env-uniqkey-staging.git
-The project wher the images are built and promoted from? uniqkey-eng
-Repo name? (default: UniqKey/env-uniqkey-staging):
+The git repo url (consider using a person access token)? https://8e3535718xxxxb0bb6e@github.com/YOUR/your-staging.git
+The project wher the images are built and promoted from? your-eng
+Repo name? (default: YOUR/your-staging):
 Branch ref? (default: refs/heads/master):
-Chart instance prefix? (default: uniqkey-staging):
+Chart instance prefix? (default: your-staging):
 Use --insecure-no-tls-verify? (default: false):
 ```
 
 If you run `helm list` it should show a new release of `ocd-environment-webhook` running in the `your-staging` project namespace with status `DEPLOYED`. 
 
-We must allow the user that you provided to the wizard to be allowed to pull images from the engineering environment, create imagestream, and manage image stream tags in the staging environment. It will use thse permissions to copy tagged builds fron the engineering environment into the staging environment: 
-
-```
-oc policy add-role-to-group system:image-puller $USER -n your-eng 
-oc create role imagestreamcreate --verb=create,update --resource=imagestreams.image.openshift.io -n your-staging
-oc adm policy add-role-to-user imagestreamcreate $USER --role-namespace=your-staging -n your-staging
-oc create role imagestreamtagger  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-staging
-oc adm policy add-role-to-user imagestreamtagger $USER --role-namespace=your-staging -n your-staging
-oc create role secretreadersstaging  --verb=get,list,watch --resource=secrets -n your-staging
-oc adm policy add-role-to-user secretreadersstaging $USER --role-namespace=your-staging -n your-staging
-```
-
 Next we want to import the staging environment configuration from [ocd-scm/ocd-demo-staging-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
 
 ```
-cd env-your-staging && wget -qO- https://github.com/ocd-scm/ocd-demo-env-staging/archive/v1.0.0-M1.tar.gz | tar zxf - --strip-components=1
+cd your-staging && wget -qO- https://github.com/ocd-scm/ocd-demo-env-staging/archive/v1.0.0-M1.tar.gz | tar zxf - --strip-components=1
 ```
 
 We need to make an edit to the line that specifies your project names which is [here](https://github.com/ocd-scm/ocd-demo-env-staging/blob/d3d3514f998bb3621520d60c6251a8aa2a39c248/realworld-react-redux/helmfile.yaml#L18). In your local copy of `realworld-react-redux/helmfile.yaml` replace `your-` with your project prefix. 
