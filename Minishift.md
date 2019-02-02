@@ -1,4 +1,4 @@
-### Minishift on MacOS
+### OCD Demo on Minishift
 
 These instructions show how to set up an engineering (build) environment, a staging (test) environment, and a live environment on minishift that runs a reactjs app from [realworld.io](https://github.com/gothinkster/realworld). There is another set of instructions that show how to run the same demo on openshift online pro using github to host all the sample configuration. 
 
