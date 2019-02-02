@@ -23,7 +23,8 @@ You also need a git repo to host the Helmfile configuration that you install int
 First, make sure that you download a compatible version of helm (we currently run v2.11.0), and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). Here is a shortcut to do that don't forget to change the project name to your company prefix: 
 
 ```
-oc new-project tiller && curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
+# set YOUR to be unique to your company
+oc new-project $YOUR-tiller && curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
 ```
 
 Ensure that the created `tiller` user has `edit` ability to create objects in all of the environments:
@@ -32,10 +33,10 @@ Ensure that the created `tiller` user has `edit` ability to create objects in al
 oc adm policy add-role-to-user edit -z tiller
 ```
 
-Ensure that you set the TILLER_NAMESPACE to be the same location and initialize helm (don't forget to change `your-` to be your company prefix):
+Ensure that you set the TILLER_NAMESPACE to be the same location and initialize helm (don't forget to change `$YOUR` to be your company prefix):
 
 ```
-export TILLER_NAMESPACE=your-eng
+export TILLER_NAMESPACE=$YOUR-tiller
 helm init --client-only
 helm version
 ```
@@ -52,11 +53,18 @@ pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-envi
 && ./wizard.sh && popd
 ```
 
-The wizard will guess some defaults but let you override them. You need to give it the GIT URL of your `env-your-eng` it repo. This is where you put your Helmfile configuration that is deployed by the environment webhook. If you have a private repo you may want to use an SSH URL for git else generate a personal access token e.g.:
+The wizard will guess some defaults but let you override them. You need to give it the GIT URL of your `env-your-eng` it repo. This is where you put your Helmfile configuration that is deployed by the environment webhook. If you have a private repo you may want to use an SSH URL for git else generate a personal access token. Here is an example:
 
-`https://8e35357xxxx6a9097xxxxxf5cd65xxxxxxe@github.com/your-org/env-your-eng.git`
+```
+The git repo url (consider using a person access token)? https://github.com/$YOUR/env-$YOUR-eng.git
+The project where the images are built and promoted from? $YOUR-eng
+Repo name? (default: YOUR/env-your-eng):
+Branch ref? (default: refs/heads/master):
+Chart instance prefix? (default: your-eng):
+Use --insecure-no-tls-verify? (default: false):
+```
 
-use the current project name as as the project where the built images are promoted from.  
+note that I told it to promote images from the current project. Later when we set up the staging and live environments we will also tell them to promote images from this project. 
 
 Once the wizard has run check what it has installed with `helm list`:
 
