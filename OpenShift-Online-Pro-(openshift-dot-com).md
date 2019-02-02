@@ -87,15 +87,21 @@ The release instance is of type `ocd-environment-webhook` instance. We will poin
 
 ## 3. Setup Up The Demo Build Infrastructure
 
-First fork the demo application repo [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). You want to create your own fork as you need to configure a webhook to fire at openshift. Later on, we will demo promoting the image with the release tag through the environments. 
+We want to set things up to build our demo app when GitHub fires release events: 
+
+![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-builder-webhook-sequence.png) 
+
+First fork the demo application repo [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app). You want to create your own fork as you need to configure your own webhook on GitHub to fire at openshift. Later on, we will demo promoting the image with the release tag through the environments. 
 
 Next we want to import the demo build environment configuration from [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build) into you engineering repo `env-your-eng`. The cleanest way to do that is to extract the latest zip file into your local checkout: 
 
 ```
+# grab the code
 wget https://github.com/ocd-scm/ocd-demo-env-build/archive/v1.0.0-M2.tar.gz && tar zxf v1.0.0-M2.tar.gz
+# copy the code into your own local checkout they push to your fork
 ```
 
-Now edit `./realworld-react-redux/envars` and replace my git URL and name to match yours. 
+Now edit `./realworld-react-redux/envars` and **replace** my git URL and name to point to your fork so that you can build the release tags created in your fork repo.  
 
 If you want to use a [GPG private key for secrets](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#using-a-gnupg-private-key) you should [load the passphrase for the GPG private key](https://github.com/ocd-scm/ocd-meta/wiki/Encrypting-Secrets#load-the-gpg-private-key-passphrase). As there isn't anything actually secret in the public demo application you can go ahead and load the passphrase for the demo application with: 
 
@@ -185,9 +191,7 @@ ocd-environment-webhook   1          1         1         config,image(ocd-enviro
 webhook-realworld         1          1         1         config,image(webhook-realworld:latest)
 ```
 
-We have two builds. A normal s2i build that will build or realworld app and a `tag-` build that will apply a container tag to the output of the regular build. We have two deployments. The env webhook that we installed with the wizard but also a webhook that will trigger a build of our realworld app when we apply a git tag or made a github release of our realworld codebase. Now we are going to set up GitHub to fire release events from our demo code app that will use all these components to make a container image of the tagged sourcee code and apply the same tag to the container: 
-
-![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-builder-webhook-sequence.png) 
+We have two builds. A normal s2i build that will build or realworld app and a `tag-` build that will apply a container tag to the output of the regular build. We have two deployments. The env webhook that we installed with the wizard but also a webhook that will trigger a build of our realworld app when we apply a git tag or made a github release of our realworld codebase. 
 
 Lets go ahead and configure a GitHub release event webhook. You can look up the hostname with: 
 
