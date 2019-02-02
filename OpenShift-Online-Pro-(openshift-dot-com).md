@@ -256,8 +256,10 @@ The project wher the images are built and promoted from? your-eng
 Repo name? (default: YOUR/your-staging):
 Branch ref? (default: refs/heads/master):
 Chart instance prefix? (default: your-staging):
-Use --insecure-no-tls-verify? (default: false):
+Use --insecure-no-tls-verify? (default: false): true
 ```
+
+Notice that I had to set a flag to say not to TLS validate. 
 
 If you run `helm list` it should show a new release of `ocd-environment-webhook` running in the `your-staging` project namespace with status `DEPLOYED`. 
 
