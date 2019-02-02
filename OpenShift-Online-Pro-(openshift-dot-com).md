@@ -1,6 +1,6 @@
 ## Overview 
 
-These instructions cover setting up OCD for Git Driven continuous delivery on openshift dot com (note: the GitHub spam engine takes me offline if I create a link to the service!). 
+These instructions cover setting up OCD for Git Driven continuous delivery on openshift dot com (note: the GitHub spam engine takes me offline if I create a link to the service!). The free starter subscription on that service doesn't let you setup multiple projects so you cannot run all of the steps below to show promotion of code between projects. There is another version of this demo that uses minishift on your local laptop. You might want to explore OCD on minishift before paying for a pro subscription at openshift online. 
 
 Here is a sequence diagram of the components that we will install into each project that represents a logical environment:
 
@@ -12,7 +12,7 @@ This means that we can setup a protected master branch with code reviews and whe
 
 ## 0. Setup Projects and Git Reps
 
-All projects on the shared openshift clusters must have unique names. These instructions assume that "your-" is the prefix you add to your projects. You should use your own meaningful prefix such as your company name. We will also assume that you start out with three openshift projects that will be loaded into three separate kubernetes namespaces: 
+All projects on the shared openshift clusters must have unique names. These instructions assume that "your-" is the prefix you add to your projects. You should use your own meaningful prefix such as your company name. This demo uses three openshift projects that will be loaded into three separate kubernetes namespaces: 
 
 * `your-eng` - The engineering environment. This will hold Tiller the Helm server component, all the container image build configs, and optionally the slackbot.
 * `your-staging` - The staging environment. This is where pre-live testing of code and configuration occurs. 
@@ -24,6 +24,8 @@ You also need a git repo to host the Helmfile configuration that you install int
 * `env-your-staging`
 * `env-your-live`
 
+The reason we recommend separate repos not branches is that environment configuration isn't quite like code. Code does flow between environments so branches make sense. Passwords don't flow between environments. Some config does like the 'shape' of the yaml that runs your apps. Yet Git security is really designed around "per repo" security. This means that we prefer a separate repo for the live production environment even if that means we occasionally need to compare two repo. This isn't a hard rule if you want to use branches you can give it a go and let us know how it goes. 
+
 ## 1. Install Tiller
 
 First, make sure that you download a compatible version of helm (we currently run v2.11.0), and install tiller into the engineering project using [this script](https://raw.githubusercontent.com/ocd-scm/ocd-meta/v0.1.0/install-tiller.sh). Here is a shortcut to do that don't forget to change the project name to your company prefix: 
@@ -31,12 +33,6 @@ First, make sure that you download a compatible version of helm (we currently ru
 ```
 # set YOUR to be unique to your company
 oc new-project $YOUR-tiller && curl -L https://bit.ly/2GRMjlm  -o /tmp/install-tiller.sh && chmod +x /tmp/install-tiller.sh && /tmp/install-tiller.sh
-```
-
-Ensure that the created `tiller` user has `edit` ability to create objects in all of the environments:
-
-```
-oc adm policy add-role-to-user edit -z tiller
 ```
 
 Ensure that you set the TILLER_NAMESPACE to be the same location and initialize helm (don't forget to change `$YOUR` to be your company prefix):
@@ -50,6 +46,14 @@ helm version
 You may want to set the `TILLER_NAMESPACE` via your bash profile. 
 
 ## 2. Initialize The Engineering Environment
+
+We need to ensure tiller can setup service accounts and grant them permissions:
+
+```
+oc project $YOUR-staging
+oc adm policy add-role-to-user admin system:serviceaccount:$YOUR-eng:tiller  -n $YOUR-staging
+
+```
 
 The `ocd-environment-webhook` chart installs a git webhook receiver that syncs a set of Helmfiles within git into an openshift project. We install the environment webhook into the engineering environment by running the wizard script: 
 
@@ -169,7 +173,7 @@ your-eng-realworld-webhook   1               Sat Feb  2 10:20:46 2019        DEP
 
 If the two new releases were not installed check for errors on the logs above the `cowsay` output. We have the env webhook the wizard installed but now also two new releases that were in our helmfile. If we look at the char types one is a builder release and the other is a builder webhook release. 
 
-Lets see what deployments and builds are now installed:
+Let's see what deployments and builds are now installed:
 
 ```
 $ oc get bc && oc get dc
@@ -218,11 +222,7 @@ Now we can fire a github release event in any one of three ways:
 
 Note that the demo matches tags with a regex `v.*`. You can control this using the the [webhookRefRegex](https://github.com/ocd-scm/ocd-builder-webhook/blob/44f2228683ee0892ae683c77dd5801a6519066bc/ocd-builder-webhook/templates/deploymentconfig.yaml#L51) value that you can set in the helmfile.yaml to be whatever regex you want. 
 
-In the demo env the regex is `v.*` so lets create a release `v0.0.2`:
-
-![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-react-redux-release-github.png)  
-
-**NOTE:** release `v0.0.2` is assumed to have been built in the rest of this tutorial so you must see the tag under "Build">"Images" on the openshift web console before going to the next step of this tutorial as shown in this screenshot:
+In the demo env the regex is `v.*` so create a release in your fork of the demo app named `v0.0.2` which will create a tag and fire a release events. **NOTE:** release `v0.0.2` is assumed to have been built in the rest of this tutorial so you must see that tag under "Build">"Images" on the openshift web console before going to the next step of this tutorial as shown in this screenshot:
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-image-stream-tag.png)  
 
@@ -237,10 +237,21 @@ oc project your-staging && oc policy add-role-to-user edit "system:serviceaccoun
 Now we change to the staging project and run the wizard to have it sync the stating git repo. This is exactly how we initialised the engineering project above but giving it a different git url to sync `env-your-staging`: 
 
 ```
-pushd /tmp && oc project your-staging && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.2.0 \
-&& ./wizard.sh \
-&& popd
+oc project your-staging
+pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.5.0.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-0.5.0 \
+&& ./wizard.sh && popd
+```
+
+Here is a sample run:
+
+```
+The git repo url (consider using a person access token)? https://8e3535718c9de006a9097d6a590f5cd652b0bb6e@github.com/UniqKey/env-uniqkey-staging.git
+The project wher the images are built and promoted from? uniqkey-eng
+Repo name? (default: UniqKey/env-uniqkey-staging):
+Branch ref? (default: refs/heads/master):
+Chart instance prefix? (default: uniqkey-staging):
+Use --insecure-no-tls-verify? (default: false):
 ```
 
 If you run `helm list` it should show a new release of `ocd-environment-webhook` running in the `your-staging` project namespace with status `DEPLOYED`. 
