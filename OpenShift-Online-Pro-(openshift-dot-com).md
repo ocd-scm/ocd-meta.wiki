@@ -2,7 +2,11 @@
 
 These instructions cover setting up OCD for Git Driven continuous delivery on openshift dot com (note: the GitHub spam engine takes me offline if I create a link to the service!). 
 
-In the example below we use GitHub but we test on Gitea and the webook engine we use should support BitBucket, GitLab, Gogs etc. 
+Here is a sequence diagram of the components that we will install into each project that represents a logical environment:
+
+![ocd environment sequence diagram](https://ocd-scm.github.io/ocd-meta/imgs/ocd-env-webhook-sequence.png)
+
+Referring to the above diagram we have a git repo for our config which will contain one more `helmfile.yaml` files. For example, we might have a folder per microservice that contains a `helmfile.yaml` that configures a deployment of the microservice, the configmaps that configure it for the environment, and a list of secrets that are encrypted in git that the microservice deployment config will mount as an environment variable to configure our microservice. We can setup a protected master branch with code reviews and when we merge changes to the helmfile yaml it will fire a github and upgrade openshift. Note that we use `helmfile apply` that does a diff of all the current k8s yaml against the yaml in git and only updates what changed. So if we only change one password in one secret encrypted in git we will only update that password. Helm will keep a backup of all the prior config and let us rollback or diff config versions. So not only do we have a history of the parameters that drive our chart templates withing git we also have a complete history of the full k8s yaml stored on the server.
 
 ## 0. Setup Projects and Git Reps
 
@@ -175,25 +179,21 @@ ocd-environment-webhook   1          1         1         config,image(ocd-enviro
 webhook-realworld         1          1         1         config,image(webhook-realworld:latest)
 ```
 
-We have two builds. A normal s2i build that will build or realworld app and a `tag-` build that will apply a container tag to the output of the regular build. We have two deployments. The env webhook that we installed with the wizard but also a webhook that will trigger a build of our realworld app when we apply a git tag or made a github release of our realworld codebase. 
-
-Now we are going to set up GitHub to fire release events from our demo code app that we will catch to make a container image of that code and apply the same tag to the container: 
+We have two builds. A normal s2i build that will build or realworld app and a `tag-` build that will apply a container tag to the output of the regular build. We have two deployments. The env webhook that we installed with the wizard but also a webhook that will trigger a build of our realworld app when we apply a git tag or made a github release of our realworld codebase. Now we are going to set up GitHub to fire release events from our demo code app that will use all these components to make a container image of the tagged sourcee code and apply the same tag to the container: 
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-builder-webhook-sequence.png) 
 
 Lets go ahead and configure a GitHub release event webhook. You can look up the hostname with: 
 
 ```
-$ oc get route/webhook-realworld-react-redux
-NAME                            HOST/PORT                                                                        PATH      SERVICES                        PORT      TERMINATION   WI
-LDCARD
-webhook-realworld-react-redux   webhook-realworld-react-redux-your-eng.exxf.pro-eu-west-1.openshiftapps.com             webhook-realworld-react-redux   <all>                   None
+$ oc get route/webhook-realworld | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
+webhook-realworld-your-eng.exxf.pro-eu-west-1.openshiftapps.com
 ```
 
 You also need the generated webhook secret that you can lookup with:
 
 ```
-$ oc get dc/webhook-realworld-react-redux  -o yaml | grep -A 1 WEBHOOK_SECRET
+$ oc get dc/webhook-realworld  -o yaml | grep -A 1 WEBHOOK_SECRET
         - name: WEBHOOK_SECRET
           value: 2lxxxxxx3E
 ```
@@ -205,10 +205,18 @@ Now in your fork of `react-redux-realworld-example-app` configure a GitHub webho
 You can now tail the logs of the webhook in one terminal to watch it respond to the GitHub release event: 
 
 ```
-oc logs $(oc get pods | awk '$1~/webhook-realworld-react-redux.*/{print $1}') -f
+oc logs $(oc get pods | awk '$1~/webhook-realworld.*/{print $1}') -f
 ```
 
-You can use the `hub` command-line tool to make a GitHub release of your fork of `react-redux-realworld-example-app`. Alternatively, use the GitHub web interface by going to "<code>" then "releases" and click the button "Draft New Release" and make one that matches the regex of the webhook. In the demo env the regex is `v.*` so lets create a release `v0.0.2`:
+Now we can fire a github release event in any one of three ways:
+
+1. Create a tag locally and push it to the server with `git push origin v1.2.3`
+2. We can go into the GitHub "releases" area of repo on GitHub and create a release with tag `v1.2.3.`
+3. We can use `hub` the GitHub command line tool that does releases from the commandline or your build pipeline. 
+
+Note that the demo matches tags with a regex `v.*`. You can control this using the the [webhookRefRegex](https://github.com/ocd-scm/ocd-builder-webhook/blob/44f2228683ee0892ae683c77dd5801a6519066bc/ocd-builder-webhook/templates/deploymentconfig.yaml#L51) value that you can set in the helmfile.yaml to be whatever regex you want. 
+
+In the demo env the regex is `v.*` so lets create a release `v0.0.2`:
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/ocd-react-redux-release-github.png)  
 
