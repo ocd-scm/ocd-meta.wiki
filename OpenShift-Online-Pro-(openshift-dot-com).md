@@ -374,3 +374,8 @@ OCD is git driven. So optionally can use a chatbot to create releases or pull re
 We use slack so our demo configures Botkit for slack. Its just running bash scripts and Botkit supports a load of different chat engines so you can send us a PR to extend it to any chat system you use. 
 
 To set up a chatbot we recommend another project to host the bot (e.g. `your-slackbot`) and a git repo (e.g. `env-your-slackbot`). The demo env with the config to run the slackbot is at https://github.com/ocd-scm/ocd-demo-env-chatbot. As you need real secrets to access the slack api there is no key in the `gpg/`, no encrypted key passphrase, and no way for you to decrypt `ocd-slackbot/secret.yaml.secret`. You need to following the instruction on the meta wiki to generate a real GPG key, passphrase, and set it all up. See `ocd-slackbot/secret.yaml.example`. You will also need to load your new GPG passphrase using a command similar to how you loaded the demo GPG passphrase into the other environments. 
+
+```
+oc project your-slackbot
+oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:tiller -n your-staging
+```
