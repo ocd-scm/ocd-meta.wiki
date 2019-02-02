@@ -284,20 +284,13 @@ stringData:
 EOF
 ``` 
 
-Before we push the new configuration up to GitHub we need to set up a GitHub Webhook to fire a push event to our newly installed release. We first need to know the generated webhook secret that GitHub must use to sign the event: 
+Before we push the new configuration up to GitHub we need to set up a GitHub Webhook to fire a push event to our newly installed release. We can print out the webhook URL and secret with:
 
 ```
-$ oc get dc/ocd-environment-webhook -o yaml | grep -A 1 WEBHOOK_SECRET
-        - name: WEBHOOK_SECRET
-          value: OtyyyyyyAXx
-```
-
-We also need to know the hostname of our deployed webhook: 
-
-```
-oc get route/ocd-environment
-NAME              HOST/PORT                                                              PATH      SERVICES                  PORT      TERMINATION   WILDCARD
-ocd-environment   ocd-environment-your-staging.exxf.pro-eu-west-1.openshiftapps.com             ocd-environment-webhook   <all>                   None
+# print the URL
+oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-environment-webhook"}'
+# print the webhook secret
+oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 ```
 
 Now set up a GitHub webhook (see screenshots above as a guide) of type `application\json` pointing at something like `http://ocd-environment-your-live.exxf.pro-eu-west-1.openshiftapps.com/hooks/ocd-environment-webhook` using the secret. 
@@ -317,26 +310,23 @@ oc project your-live
 oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:tiller -n your-staging
 ```
 
-
 Now install the `ocd-environment-webhook` giving it the Git details to deploy from the `env-your-live` repo: 
 
 ```
-pushd /tmp && oc project your-live && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/0.2.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.2.0 \
-&& ./wizard.sh \
-&& popd
+pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.5.0.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-0.5.0 \
+&& ./wizard.sh && popd
 ```
 
-Grant all the permission needed to deploy the application by promoting images tags from the eng environment: 
+Here is what I entered where I use the defaults for half the values:
 
 ```
-oc policy add-role-to-group system:image-puller $USER -n your-eng 
-oc create role imagestreamcreatelive --verb=create,update --resource=imagestreams.image.openshift.io -n your-live
-oc adm policy add-role-to-user imagestreamcreatelive $USER --role-namespace=your-live -n your-live
-oc create role imagestreamtaggerlive  --verb=create,get,list,patch,update,watch --resource=imagestreamtags -n your-live
-oc adm policy add-role-to-user imagestreamtaggerlive $USER --role-namespace=your-live -n your-live
-oc create role secretreaderslive  --verb=get,list,watch --resource=secrets -n your-live
-oc adm policy add-role-to-user secretreaderslive $USER --role-namespace= your-live -n your-live
+The git repo url (consider using a person access token)? https://8e353xxxx0bb6e@github.com/Your/env-your-live.git
+The project where the images are built and promoted from? your-eng
+Repo name? (default: Your/env-your-live):
+Branch ref? (default: refs/heads/master):
+Chart instance prefix? (default: your-live):
+Use --insecure-no-tls-verify? (default: false): true
 ```
 
 Now unzip the demo env project into your local checkout of `env-your-live`: 
@@ -360,23 +350,16 @@ stringData:
 EOF
 ``` 
 
-Now look up the webhook secret: 
+Print the webhook details with:
 
 ```
-$ oc get dc/ocd-environment-webhook -o yaml | grep -A 1 WEBHOOK_SECRET
-        - name: WEBHOOK_SECRET
-          value: i2zzzzpr3
+# print the URL
+oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-environment-webhook"}'
+# print the webhook secret
+oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 ```
 
-We also need to know the hostname of our deployed webhook: 
-
-```
-oc get route/ocd-environment
-NAME              HOST/PORT                                                              PATH      SERVICES                  PORT      TERMINATION   WILDCARD
-ocd-environment   ocd-environment-your-live.exxf.pro-eu-west-1.openshiftapps.com             ocd-environment-webhook   <all>                   None
-```
-
-Now set up a GitHub webhook (see screenshots above as a guide) of type `application\json` pointing at something like `http://ocd-environment-your-live.exxf.pro-eu-west-1.openshiftapps.com/hooks/ocd-environment-webhook` using the secret. 
+Now set up a GitHub webhook (see screenshots above as a guide) of type `application\json` pointing to that URL and using the secret. 
 
 Finally, commit and push the code to fire the webhook and deploy the app:
 
@@ -386,7 +369,7 @@ git add * .git* && git commit -m "initial commit" && git push
 
 ## 5. (Optional) Setup Up The Demo Chatbot
 
-OCD is git driven. So optionally can use a chatbot to create releases or pull requests with git. Then you can tell the chatbot to create an application release with a specific tag in a chat room. Then you can tell the chatbot to deploy the app with that tag to a specific environment (it creates a PR for this so you can have protected branch code reviews around merging the PR). Once again everyone in your chat room will know what code is where and can discuss. The idea is that using the chatbot gives better observability to the state of your environment and enhances devops empowerment. How nice would it be if your new joiner to your team can write their first feature and use the chatbot to push it through test then into live? 
+OCD is git driven. So optionally can use a chatbot to create releases or pull requests with git. To release code you tell the chatbot to create an application release with a specific tag in the chat room. To move code into an environment by changing tags tell the chatbot the tag to move into an environment and it creates a PR for this. The idea is that using the chatbot gives better observability to the state of your environment and enhances devops empowerment. How nice would it be if a new develoepr to your team can write their first feature and use the chatbot to push it through test and into live? 
 
 We use slack so our demo configures Botkit for slack. Its just running bash scripts and Botkit supports a load of different chat engines so you can send us a PR to extend it to any chat system you use. 
 
