@@ -12,10 +12,6 @@ Refering to the above diagram:
 * We will install one instance of `ocd-environment-webhook` per logical environment. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out our config rep and runs [helmfile](https://github.com/roboll/helmfile) to install and upgrade our applications.   
 * We will run on an instance of Tiller the Helm server. This will install all the OCD releases defined in the helmfile.yaml file in our environment git repo. These are git webhook handlers, builds that create container images based on git release (tag) events, deployments to run our tagged containers, as well as secrets and config maps that configure our apps. 
 
-Here is what we are aiming to setup in each openshift project that represents a logical environment: 
-
-
-
 ## Helm Tiller on Minishift
 
 Note that Safari doesn't like the minishift ssl cert you will have to use Chrome to run the web console. 
