@@ -125,7 +125,7 @@ oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 
 Now in the `env-your-eng` GitHub settings configure a default GitHub webhook event, of type "application/json", using that secret, points at `http://$HOSTNAME/hooks/ocd-environment-webhook`: 
 
-![](https://ocd-scm.github.io/ocd-meta/imgs/env-your-eng-github-webhook.png) 
+![](https://github.com/ocd-scm/ocd-meta/blob/master/imgs/env-your-eng-github-webhook.png?raw=true) 
 
 To see the webhook handler run you can tail its logs: 
 
