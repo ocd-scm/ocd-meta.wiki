@@ -374,3 +374,7 @@ To set up a chatbot we recommend another project to host the bot (e.g. `your-sla
 oc project your-slackbot
 oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:tiller -n your-staging
 ```
+
+### Trouble Shooting
+
+If you don't grant tiller admin rights things get 'stuck' that where `helm list` shows a failed deployment, so the next deployment cannot `helm apply` as the diff phase fails as nothing is deployed so nothing happens. The solution is to `helm delete --purge` the failed deployment once you have granted tiller admin rights. 
