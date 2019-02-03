@@ -238,8 +238,8 @@ Now run the wizard to have it sync the stating git repo. This is exactly how we 
 
 ```
 oc project your-staging
-pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.5.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.5.0 \
+pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.0-M1.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-1.0.0-M1 \
 && ./wizard.sh && popd
 ```
 
@@ -308,8 +308,8 @@ oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:til
 Now install the `ocd-environment-webhook` giving it the Git details to deploy from the `env-your-live` repo: 
 
 ```
-pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.5.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.5.0 \
+pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.0-M1.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-1.0.0-M1 \
 && ./wizard.sh && popd
 ```
 
