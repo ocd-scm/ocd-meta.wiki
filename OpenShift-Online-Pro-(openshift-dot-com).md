@@ -51,7 +51,7 @@ We need to ensure tiller can setup service accounts and grant them permissions:
 
 ```
 oc project $YOUR-staging
-oc adm policy add-role-to-user admin system:serviceaccount:$YOUR-eng:tiller  -n $YOUR-staging
+oc adm policy add-role-to-user admin "system:serviceaccount:$TILLER_NAMESPACE:tiller"  -n $YOUR-staging
 
 ```
 
