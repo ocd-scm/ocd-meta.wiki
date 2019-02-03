@@ -58,8 +58,8 @@ oc adm policy add-role-to-user admin "system:serviceaccount:$TILLER_NAMESPACE:ti
 The `ocd-environment-webhook` chart installs a git webhook receiver that syncs a set of Helmfiles within git into an openshift project. We install the environment webhook into the engineering environment by running the wizard script: 
 
 ```
-pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.5.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.5.0 \
+pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.0-M1.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-1.0.0-M1 \
 && ./wizard.sh && popd
 ```
 
