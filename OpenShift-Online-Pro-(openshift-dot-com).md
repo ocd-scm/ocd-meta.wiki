@@ -116,15 +116,10 @@ stringData:
 EOF
 ``` 
 
-Before you push up the changes into git lets configure GitHub to fire a push event at our environment webhook. You can look up the hostname with: 
+Before you push up the changes into git lets configure GitHub to fire a push event at our environment webhook. You can look up the hostname and secret with: 
 
 ```
 oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-environment-webhook"}'
-```
-
-You also need the generated webhook secret that you can lookup with:
-
-```
 oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 ```
 
@@ -191,7 +186,7 @@ ocd-environment-webhook   1          1         1         config,image(ocd-enviro
 webhook-realworld         1          1         1         config,image(webhook-realworld:latest)
 ```
 
-We have two builds. A normal s2i build that will build or realworld app and a `tag-` build that will apply a container tag to the output of the regular build. We have two deployments. The env webhook that we installed with the wizard but also a webhook that will trigger a build of our realworld app when we apply a git tag or made a github release of our realworld codebase. 
+We have two builds. A normal s2i build that will build or realworld app and a `tag-` build that will apply a container tag to the output of the regular build. We have two deployments. The env webhook that we installed with the wizard but also a webhook that will trigger a build of our realworld app when we apply a git tag or made a github release of our realworld codebase. **Note:** The builds will run when they are installed but will fail as there are no release tags for them to build. Once you fire a git release of the code at them they should run to completion. 
 
 Lets go ahead and configure a GitHub release event webhook. You can look up the hostname with: 
 
