@@ -1,6 +1,6 @@
 The demos show only a single react app. In practice, real systems will have multiple apps and many shared secrets. Here is an overview of how each of our environments is laid out: 
 
-```sh
+```yaml
 .
 |____envvars <-- one env var per application naming its version. these are updated via slackbot
 |____ocd-post-apply-hook <-- slack announces update in progress then decrypts all secrets. 
