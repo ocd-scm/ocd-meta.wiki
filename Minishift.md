@@ -267,3 +267,7 @@ realworld-react-redux-your-staging.192.168.99.100.nip.io
 wizard.sh errors saying `Error from server (Forbidden): .. User "developer"` can happen after restarting minishift as the permission don't seem to flush to etcd properly on restart. You need to go back to the minishift setup instruction and rerun the commands to permission the developer user. 
 
 Webhook log `forbidden permission denied` errors saying `no RBAC` and `use x can y z`.  If you look at `oc policy who-can y z` it says user x can do that. Doing `minishift stop` then starting it up again seems to put things back into a consistent state. 
+
+### What Next?
+
+See the [Example Environment Layout](https://github.com/ocd-scm/ocd-meta/wiki/Example-Environment-Layout) for an overview of how to run a more sophisticated set of apps with shared secrets and automate restarts of apps when secrets have been updated.
