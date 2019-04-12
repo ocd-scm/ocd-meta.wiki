@@ -8,7 +8,7 @@ OCD uses [helmfile](https://github.com/roboll/helmfile) which supports [mozilla/
     secrets:
       - vault_secret.yaml
 ```
- 2. Use [git-secret](http://git-secret.io) to encrypt your yaml and then decrypt them using `${OCD_SCRIPTS_PATH}/ocd-prepare-hook.sh` that you must call manually from `ocd-pre-apply-hook` with 
+ 2. Use [git-secret](http://git-secret.io) to encrypt your yaml and then decrypt them using `${OCD_SCRIPTS_PATH}/ocd-decrypt-secrets.sh` that you must call manually from `ocd-pre-apply-hook` with 
 ```
 #!/bin/bash
 # run the defaults that will try to gpg decrypt any *.secret files it finds
@@ -23,9 +23,8 @@ Note that with `git-secret` you don't add a secrets section to your `helmfile.ya
 That file must be in the `.gitignore` list and an encrypted version such as `values.yaml.secret` is held within the git repo. 
 
 
-If you are decrypting your secrets in `ocd-pre-apply-hook` you should consider calling `${OCD_SCRIPTS_PATH}/ocd-delete-secrets.sh` from `ocd-post-apply-hook` to delete them after each use. 
+If you are decrypting your secrets in `ocd-pre-apply-hook` you should consider calling `${OCD_SCRIPTS_PATH}/ocd-delete-secrets.sh` from `ocd-post-apply-hook` to delete them after each use. Note that the `ocd-environment-webhook` runs a global pre and post hook and a pre and post hook per helmfile it installs. So to speed things up we decrypted in the global pre hook then delete the secrets in global post hook. See the [ocd-environment-webhook README.md](https://github.com/ocd-scm/ocd-environment-webhook/blob/master/README.md)
  
-
 `git-secret` only supports GnuPG encryption but `helm-secrets` supports GnuPG and additional key vaults. If you would like to use GnuPG with either `git-secret` or `helm-secrets` you will need to import a GnuPG private key. This document covers how to import a passphrase protected GnuPG key into your image below. 
 
 ## Using a GnuPG private key
