@@ -1,16 +1,19 @@
 # OCD Overview
 
-OCD is an flexible automation toolkit for continuous deployment of applications and configuration onto [Origin Community Distribution of Kubernetes "OKD"](https://www.okd.io) and it's commercial derivatives. It targets full automation of:
+OCD is an flexible automation toolkit for continuous deployment of applications and configuration onto [Origin Community Distribution of Kubernetes "OKD"](https://www.okd.io) and it's commercial derivatives. It can do full automation of some, or all, of:
 
  * Building a tagged container image into the Origin registry automatically when a git tag is applied to the application git repo. 
  * Deploying tagged container images and their configuration automatically when a git tag is applied to the environment git repo.
  * Deploying secrets and configmaps that are encrypt in git that are automatically decrypted and installed when a when a git tag is applied to the environment git repo.
+ * Using a chatbot to drive release builds, deployments and configuration changes. 
 
 OCD provides webhooks that pattern match on git release events (tag push events or manual releases). It doesn't have any opinions about how you develop code with git, which git server you use, nor which continuous build tool or service you use to automate testing of your code. 
 
-Under the bonnet, OCD uses [Helmfile](https://github.com/roboll/helmfile) with some generic charts that are optimised for running 12factor.net style webapps and microservices. Helm and Helmfile are also very good at running databases and other fussy deployments. You can run the OCD scripts on Hemefile hooks along with your own arbitrary scripts to deploy anything you like on arbitrary Kubernetes distributions that support Helm.
+Under the bonnet, OCD uses [Helmfile](https://github.com/roboll/helmfile) with some generic charts that are optimised for running 12factor.net style webapps and microservices. Helm and Helmfile are also very good at running databases and other fussy deployments. 
 
-The following sections describes what OCD does as user stories.  
+The core component of OCD is a small go app that pulls your Helmfile configuration and updates all your Helmfile configuration. Anyone who is using Helm charts on Origin Kubernetes can benefit from installing and configuring this simple application.
+
+The following sections describes everything that OCD can do as user stories.  
 
 ## Building
 
