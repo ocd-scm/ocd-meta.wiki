@@ -378,3 +378,8 @@ oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:til
 ### Trouble Shooting
 
 If you don't grant tiller admin rights things get 'stuck' that where `helm list` shows a failed deployment, so the next deployment cannot `helm apply` as the diff phase fails as nothing is deployed so nothing happens. The solution is to `helm delete --purge` the failed deployment once you have granted tiller admin rights. 
+
+
+### What Next?
+
+See the [Example Environment Layout](https://github.com/ocd-scm/ocd-meta/wiki/Example-Environment-Layout) for an overview of how to run a more sophisticated set of apps with shared secrets and automate restarts of apps when secrets have been updated.
