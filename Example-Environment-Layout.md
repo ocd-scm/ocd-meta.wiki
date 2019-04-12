@@ -3,7 +3,7 @@ The demos show only a single react app. In practice, real systems will have mult
 ```sh
 .
 |____envvars <-- one env var per application naming its version. these are updated via slackbot
-|____ocd-post-apply-hook <-- decrypts all secrets with and notifies slack channel update is running
+|____ocd-post-apply-hook <-- slack announces update in progress then decrypts all secrets. 
 |____secrets <-- all secrets are in this folder
 | |____ocd-pre-apply-hook <-- md5 `oc get secrets` see gist link below. 
 | |____xxx.yaml.secret <-- one encrypted yaml per secret
