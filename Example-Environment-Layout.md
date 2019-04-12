@@ -20,7 +20,7 @@ The demos show only a single react app. In practice, real systems will have mult
 |____ocd-pre-apply-hook <- notifies slack channel of new app versions
 ```
 
-Note: we are using git-secret and decrypting them with `ocd-decrypt-secrets.sh` but you can use helm secrets. 
+Note: we are using git-secret and decrypting them with `ocd-decrypt-secrets.sh` but you can choose to use the helm secrets plugin of you so wish. 
 
 The logic behind the md5 hashing of `oc get secrets` is shown in [this gist](https://gist.github.com/simbo1905/4562926d3d370b171b05364ed985612d). The command `oc get secrets` outputs the age of each secret in either seconds, minutes, hours or days. If the md5 hash has changed the apps are bounced by rolling out the current deployment. Occasionally it will compute a false positive when the secrets haven't been refreshed recently due to secret having a mini-birthday. Secrets less than a minute old have a birthday every second so are highly likely to trigger a bounce. When all your secrets are more than a day old false positives will have a much lower probability. 
 
