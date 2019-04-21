@@ -122,7 +122,7 @@ Check that it has successfully deployed the release which would look something l
 
 ```
 $ helm list | awk -v PROJECT=$PROJECT '$NF==PROJECT{print $0}'
-your-eng-ocd-webhook    2               Sun Jan 20 01:50:22 2019        DEPLOYED        ocd-environment-webhook-1.0.0                   your-eng
+your-eng-ocd-webhook    2               Sun Jan 20 01:50:22 2019        DEPLOYED        ocd-environment-webhook-1.0.1                   your-eng
 ```
 
 Next setup a webhook on Gitea to hit the oc-environment-webhook supplying the secret. We can generate the host/port of the webhook with an oc lookup:
