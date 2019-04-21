@@ -102,6 +102,22 @@ pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-envi
 && ./wizard.sh && popd
 ``` 
 
+Here is a transcript of running on my local minishift:
+
+```
+○ → ./wizard.sh 
+OCD_PROJECT=your-eng
+OCD_SERVER=192.168.99.100:8443
+The git repo url? http://8a0b82563b5c93f3b1137dd21be60b6c8c85569e@gitea-gitea.192.168.99.100.nip.io/simbo1905/env-eng.git
+The project where the images are built and promoted from? your-eng
+Repo name? (default: simbo1905/env-eng): 
+Branch ref? (default: refs/heads/master): 
+Chart instance prefix? (default: your-eng): 
+Use --insecure-no-tls-verify? (default: false): 
+Chatbot base64 encoded notify script? 
+Value of --oc-server: 192.168.99.100:8443
+```
+
 Check that it has successfully deployed the release which would look something like: 
 
 ```
