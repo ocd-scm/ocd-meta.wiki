@@ -125,7 +125,7 @@ $ helm list | awk -v PROJECT=$PROJECT '$NF==PROJECT{print $0}'
 your-eng-ocd-webhook    2               Sun Jan 20 01:50:22 2019        DEPLOYED        ocd-environment-webhook-1.0.1                   your-eng
 ```
 
-Next setup a webhook on Gitea to hit the oc-environment-webhook supplying the secret. We can generate the host/port of the webhook with an oc lookup:
+Next setup a webhook on Gitea for the `env-eng` to hit the oc-environment-webhook supplying the secret. We can generate the host/port of the webhook with an oc lookup:
 
 ```
 oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-environment-webhook"}'
@@ -137,7 +137,15 @@ We can set up the gitea webhook of type `application-json` to push all events to
 oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 ```
 
-If you fire the webhook by pushing to the gitea repo you should see in the logs of the webhook that it generates the build webhook for the realworld demo app:
+Here is what the webhook looks like on my gitea: 
+
+![](https://ocd-scm.github.io/ocd-meta/imgs/gitea-webhook.png)
+
+You fire the webhook by either using the gitea web ui to edit the readme.md or by pushing to the gitea repo. You should see in the logs of the webhook deployment that it run helmfile to install the webhook that will build our app from a git release event. This will appear on the overview: 
+
+![](https://ocd-scm.github.io/ocd-meta/imgs/minishift-builder-webhook.png)
+
+We can also list in helm the releases that it has installed:
 
 ```
 $ helm list | awk -v PROJECT=$PROJECT '$NF==PROJECT{print $0}'
