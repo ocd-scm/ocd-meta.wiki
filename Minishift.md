@@ -97,8 +97,8 @@ EOF
 Run the ocd-environment-webhook `wizard.sh` to install the `ocd-environment` webhook into minishift giving it the gitea repo URL of the demo config (including your personal access token). You will be asked for the name of the build image namespace which is the current project. Use the defaults for the rest:
 
 ```
-pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v0.5.0.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-0.5.0 \
+pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.1.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-1.0.1 \
 && ./wizard.sh && popd
 ``` 
 
