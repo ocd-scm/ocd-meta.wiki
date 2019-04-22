@@ -383,6 +383,10 @@ oc adm policy add-role-to-user admin system:serviceaccount:$TILLER_NAMESPACE:til
 
 If you don't grant tiller admin rights things get 'stuck' that where `helm list` shows a failed deployment, so the next deployment cannot `helm apply` as the diff phase fails as nothing is deployed so nothing happens. The solution is to `helm delete --purge` the failed deployment once you have granted tiller admin rights. 
 
+### Production Setup
+
+Helmfile is running with the default log level of `info`. This will cause `helmfile apply` to output the diff of any new releases and that might log secrets and passwords. Openshift Online Pro ships your logs to a shared ELK cluster and retains several days of logs. You probably don't want your secrets travelling that far as it presents a low-security risk. It is therefore recommended that you set an environment variable `OCD_LOG_LEVEL` to be `error` on all of your `ocd-environment-webhook` deployments. 
+
 
 ### What Next?
 
