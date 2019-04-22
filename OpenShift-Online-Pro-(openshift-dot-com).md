@@ -58,29 +58,33 @@ oc adm policy add-role-to-user admin "system:serviceaccount:$TILLER_NAMESPACE:ti
 The `ocd-environment-webhook` chart installs a git webhook receiver that syncs a set of Helmfiles within git into an openshift project. We install the environment webhook into the engineering environment by running the wizard script: 
 
 ```
-pushd /tmp && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.0-M1.tar.gz | tar zxf - \
-&& cd ocd-environment-webhook-1.0.0-M1 \
+pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.1.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-1.0.1 \
 && ./wizard.sh && popd
 ```
 
 The wizard will guess some defaults but let you override them. You need to give it the GIT URL of your `env-your-eng` it repo. This is where you put your Helmfile configuration that is deployed by the environment webhook. If you have a private repo you may want to use an SSH URL for git else generate a personal access token. Here is an example:
 
 ```
-The git repo url (consider using a person access token)? https://github.com/$YOUR/env-$YOUR-eng.git
+OCD_PROJECT=your-eng
+OCD_SERVER=192.168.99.100:8443
+The git repo url? https://github.com/$YOUR/env-$YOUR-eng.git
 The project where the images are built and promoted from? $YOUR-eng
-Repo name? (default: YOUR/env-your-eng):
-Branch ref? (default: refs/heads/master):
-Chart instance prefix? (default: your-eng):
-Use --insecure-no-tls-verify? (default: false):
+Repo name? (default: simbo1905/env-eng): 
+Branch ref? (default: refs/heads/master): 
+Chart instance prefix? (default: your-eng): 
+Use --insecure-no-tls-verify? (default: false): 
+Chatbot base64 encoded notify script? 
+Value of --oc-server: 192.168.99.100:8443
 ```
 
-note that I told it to promote images from the current project. Later when we set up the staging and live environments we will also tell them to promote images from this project. 
+note that I told it to promote images from the current project. Later when we set up the staging and live environments we will also tell them to promote images from this project that will build the release images. 
 
 Once the wizard has run check what it has installed with `helm list`:
 
 ```
 NAME                         	REVISION	UPDATED                 	STATUS  	CHART                        	APP VERSION	NAMESPACE  
-your-eng-ocd-webhook      	2       	Thu Jan  3 07:34:18 2019	DEPLOYED	ocd-environment-webhook-1.0.0	           	your-eng
+your-eng-ocd-webhook      	2       	Thu Jan  3 07:34:18 2019	DEPLOYED	ocd-environment-webhook-1.0.1	           	your-eng
 ```
 
 The release instance is of type `ocd-environment-webhook` instance. We will point a GitHub webhook from the `env-your-eng` at this application. When a GitHub webhook event fires from the `env-your-eng` repo into this application it will use the secret details to connect to Helm Tiller and have it install the Helmfile from git. 
