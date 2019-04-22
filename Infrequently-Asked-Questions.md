@@ -1,27 +1,6 @@
 ### ocd-environment-webhook couldn't release my stuff, how do I debug? 
 
-Helm currently has a bit of a reputation about not being clear how to debug release failures. In practice, given what helm does its easy to debug. Given what OCD and Helmfile does its staight forward to purge broken release to recreate them from scratch. With Heml the yaml that it tried to deploy is stored and versioned by Tiller (yay!). This means that you can extract the failed yaml and try to run it yourself and see whatever errors are given. And you can extract the working demo examples and diff the two files to see what might stand out as missing or broken. Of course, it could might not be your config but rather a bug in the helm chart template logic, in whihc case raise an issue or fix it and send us a PR. 
-
-One complaint that folks have is that if you get failed releases you have to purge them to be able to overwrite them with working. Given that we are using helmfile and immutable infrastructure as code this really isn't a problem. Just run `helm delete --purge` and try again. 
-
-If you cannot see an obvious reason to fail and you have purged broken releases then try the following. First of all you should see what the `ocd-envrionment-webhook` logged on your openshift pod logs such as:
-
-```
-Release "slackbot" does not exist. Installing it now.
-Error: release slackbot failed: BuildConfig ... Strategy: v1.BuildStrategy.SourceStrategy: ... ReadString: expects " or n, but found 2, ... {"env":[{"name":"clientId","value":249550160629.51508},
-```
-
-Note I removed a lot of noise in that logline. The bug is invalid json `"value":249550160629.51508` should be `"value":"249550160629.51508"` so there were quotes missing. That was a bug in the template not expecting '.' characters in values and forgetting to quote the string. If you don't spot the bug from the log then look for the failed release: 
-```
-helm list
-slackbot   1   Sun Jan 13 07:57:17    FAILED    ocd-builder-1.0.0
-```
-
-Next, you can dump out the yaml for the version number that is named as failed with: 
-
-`helm get --revision 1 slackbot`
-
-Now you can diff with a working release or debug by trial and error using `oc create` to try to get kubernetes to directly apply yaml you a debugging for syntax errors or other "your yaml isn't correct" bugs. 
+See debugging on the wiki. 
 
 ### How many git repos should we use? 
 
