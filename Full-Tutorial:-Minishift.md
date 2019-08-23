@@ -14,7 +14,7 @@ Refering to the above diagram:
 
 ## Installing Minishift
 
-The most common problem with running Minishift is clashes with older installations of virtual machine software or virtualisation drivers. As Minishift can run on three different operating systems using more than one virtualization technology on each I am unable to provide any support. Here are the steps for how I set it up on macOS. You may find you need to upgrade or downgrade VirtualBox to find a version compatible with the minishift version you use. Here I am using openshift v3.11.0 if you run into version mismatches you might try upgrading to newer version of openshift: 
+The most common problem with running Minishift is clashes with older installations of virtual machine software or virtualisation drivers. As Minishift can run on three different operating systems using more than one virtualization technology on each so I am unable to provide any support. Please seek support for running Minishift on so.com and the minishift community documentation. Here are the steps for how I set it up on macOS. You may find you need to upgrade or downgrade VirtualBox to find a version compatible with the minishift version you use. Here I am using openshift v3.11.0 if you run into version mismatches you might try upgrading to newer version of openshift: 
 
 ```
 brew cask install minishift
@@ -23,7 +23,7 @@ minishift start --vm-driver virtualbox --cpus 2 --memory 8GB --disk-size 100GB -
 eval $(minishift oc-env)
 ```
 
-If you find bugs running OCD against a newer version of openshift running in Minishift please do raise a GitHub issue.
+If you find bugs running OCD against a newer version of openshift running in a _working_ Minishift please do raise a GitHub issue.
 
 ## Helm Tiller on Minishift
 
