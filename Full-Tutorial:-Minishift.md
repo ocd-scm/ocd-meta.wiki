@@ -35,11 +35,11 @@ You can install Minishift and Tiller (the Helm server) on minishift on MacOS wit
 minishift addon apply admin-user
 # note as the superuse to install tiller into its own namespace
 oc login -u admin -p admin
-# important! my scripts expect to `export TILLER_NAMESPACE=tiller-namespace` matches this project:
+# important! OCD demo scripts expect to `export TILLER_NAMESPACE=tiller-namespace` matches this project:
 oc new-project tiller-namespace
-# creat a system account for tiller
+# create a system account for tiller
 oc create sa tiller
-# in a real-world set up I wouldn't grant Tiller cluster admin I would grant it edit on specific projects
+# in a real cluster I wouldn't grant Tiller cluster admin I would grant it edit on specific projects
 oc adm policy add-cluster-role-to-user cluster-admin -z tiller
 # the default developer user must be able to "see" teller from outside of minishift
 oc policy add-role-to-user view developer -n tiller-namespace
@@ -58,7 +58,7 @@ helm init --service-account tiller --tiller-namespace tiller-namespace
 export TILLER_NAMESPACE=tiller-namespace
 ```
 
-Note that we installed tiller using the super admin login that isn't setup by default. Below we will do all the installs as the superadmin. Obviously, on a real openshift cluster you would only grant edit or admin writes to developers to specific openshift projects. The openshift online pro version of these instructions show how to set up and run OCD on a multitenant cluster as a normal user. 
+Note that we installed tiller using the super admin login that isn't setup by default. Obviously, on a real openshift cluster you would only grant edit or admin writes to developers to specific openshift projects. The openshift online pro version of these instructions show how to set up and run OCD on a multitenant cluster as a normal user. You don't need cluster admin to use OCD you can run it on an service where you only have project owner and project admin access to your own namespace. 
 
 ## Gitea on Minishift
 
