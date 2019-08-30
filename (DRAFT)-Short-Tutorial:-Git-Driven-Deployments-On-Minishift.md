@@ -1,4 +1,4 @@
-This is the short tutorial that assumes you already have a CI/CD pipeline that creates a tagged image container. For example, you might be running Jenkins on OpenShift. We use ODC builder to build our release containers which is covered in the full tutorial. 
+This is the short tutorial that assumes you already have a CI/CD pipeline that creates a tagged image container. OCD has a component `ocd-builder` that you can fire on a git webhook to make a release build. That is covered in the full tutorial. This tutorial we will just focus on using a git webhook to drive `ocd-enviroment-webhook` to deploy pre-existing application containers. 
 
 ## Prerequisites
 
@@ -11,12 +11,6 @@ minishift start --vm-driver virtualbox --cpus 2 --memory 8GB --disk-size 100GB -
 eval $(minishift oc-env)
 ```
 
-## Build, Tag, Push the Demo App
+## Setup
 
-Professional installations of openshift won't let you run containers as root. Using s2i images is by far the best way to not end up with a snowflake Dockerfile that you have to security patch. For example the latest rhel8 s2i images in the RedHat Container Catalogue are free to use but you do need to log in to their docker registry. Otherwise, you can find a community s2i image with alpine or whatever. Here for convenience we will use the centos7 s2i image:
-
-```sh
-git clone https://github.com/simbo1905/react-redux-realworld-example-app.git
-cd react-redux-realworld-example-app
-s2i --copy --incremental=true build . centos/nodejs-8-centos7 react-redux-realworld
-```
+TODO
