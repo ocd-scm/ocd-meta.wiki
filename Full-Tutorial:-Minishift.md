@@ -6,9 +6,9 @@ Here is a sequence diagram of the components that we will install into each proj
 
 ![ocd environment sequence diagram](https://ocd-scm.github.io/ocd-meta/imgs/ocd-env-webhook-sequence-gitea.png)
 
-Refering to the above diagram:
+Referring to the above diagram:
 
-* We will install Gitea an opensource git server that works like github within minishift. It will fire webhook events to drive installing configuration from git push event and start app builds from git release (tag) events. 
+* We will install Gitea an opensource git server that works like github within minishift. It will fire webhook events to drive installing the configuration from git push event and start app builds from git release (tag) events. 
 * We will install one instance of `ocd-environment-webhook` per logical environment. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out our config rep and runs [helmfile](https://github.com/roboll/helmfile) to install and upgrade our applications.   
 * We will run on an instance of Tiller the Helm server. This will install all the OCD releases defined in the helmfile.yaml file in our environment git repo. These are git webhook handlers, builds that create container images based on git release (tag) events, deployments to run our tagged containers, as well as secrets and config maps that configure our apps. 
 
