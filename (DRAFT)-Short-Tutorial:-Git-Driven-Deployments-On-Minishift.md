@@ -59,9 +59,7 @@ Note that we installed tiller using the super admin login that isn't setup by de
 
 ## Gitea on Minishift
 
-We need to fire and catch git webhooks events. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to [host a Gitea server within minishift](https://github.com/ocd-scm/ocd-meta/wiki/Gitea). 
-
-You will also want to create a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" so that you can supply it as credentials in the git url so that you don't need to type the username and passsword e.g.: `http://f64960a3a63f5b6ac17916c9be2dad8dc76c7131@gitea-gitea.192.168.99.101.nip.io/username/env-eng.git`
+We need to fire and catch git webhooks events. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to [host a Gitea server within minishift](https://github.com/ocd-scm/ocd-meta/wiki/Gitea). You will also want to create a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" so that you can supply it as credentials in the git url. That is covered on that page. 
 
 After you have installed Gitea clone the demo app at https://github.com/ocd-scm/ocd-demo-env-short.git to your laptop. Create an empty Gitea repo on minishift called `ocd-demo-env-short` and push the code into Gitea: 
 
@@ -77,14 +75,14 @@ git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/ocd-demo-env
 git push minishift master
 ```
 
-Clone the demo config repo at [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build). Create an empty Gitea repo on minishift called `env-eng` and push the demo config into it: 
+# Install ocd-environment-webhook
 
+Create a new project and load the webhook into it: 
+
+```sh
+export PROJECT=ocd-short-demo
+oc new-project $PROJECT
+pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.1.tar.gz | tar zxf - \
+&& cd ocd-environment-webhook-1.0.1 \
+&& ./wizard.sh && popd
 ```
-git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/your/env-eng
-git push minishift master
-```
-
-Edit the config file `./realworld-react-redux/envvars` in your `env-eng` to point to your gitea copy of the `realworld` repo. This is so that you build can your own version of the demo code from your own git release tags using your own gitea release webhooks events. Now commit this change to the config repo and push it up to gitea. 
-
-
-TODO
