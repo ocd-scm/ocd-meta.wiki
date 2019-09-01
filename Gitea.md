@@ -29,9 +29,9 @@ oc get routes
 
 That will recreate the right default route URL that you can open in chrome. 
 
-If your locally testing Gitea on Minishift you probably want to use a "personal access token" which is a random GUI rather than an ssh key for your git url for push access: 
+Th first thing you should do is register to create a login then import the demo code into it ready to setup some git webhooks to fire at OCD. 
 
-You create one on this screen: 
+If your locally testing Gitea on Minishift you probably want to use a "personal access token" which is a random GUI rather than an ssh key for your git url for push access. You create one on this screen: 
 
 ![gitea personal access tokens](https://ocd-scm.github.io/ocd-meta/imgs/gitea-personal-access-token.png)
 
