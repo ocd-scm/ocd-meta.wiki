@@ -27,7 +27,7 @@ eval $(minishift oc-env)
 Note that Safari doesn't like the minishift ssl cert you will have to use Chrome to run the web console. 
 You can install Minishift and Tiller (the Helm server) on minishift on MacOS with a VirtualBox VM using: 
 
-```
+```sh
 # surprise! there is no true superuser by default you have to apply it as an add-on. 
 minishift addon apply admin-user
 # note as the superuse to install tiller into its own namespace
@@ -63,7 +63,7 @@ We need to fire and catch git webhooks events. Github.com cannot hit your machin
 
 After you have installed Gitea clone the demo app at https://github.com/ocd-scm/ocd-demo-env-short.git to your laptop. Create an empty Gitea repo on minishift called `ocd-demo-env-short` and push the code into Gitea: 
 
-```
+```sh
 # this should print the gitea url. If it doesn't set it manually
 GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
 # set this to your access token
