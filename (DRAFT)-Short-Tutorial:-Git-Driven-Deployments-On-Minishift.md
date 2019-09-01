@@ -80,6 +80,10 @@ git push minishift master
 Create a new project and load the webhook into it: 
 
 ```sh
+echo use this git repo url http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/ocd-demo-env-short.git
+# this must match where tiller is installed
+export TILLER_NAMESPACE=tiller-namespace
+# create a new proje t
 export PROJECT=ocd-short-demo
 oc new-project $PROJECT
 pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.1.tar.gz | tar zxf - \
