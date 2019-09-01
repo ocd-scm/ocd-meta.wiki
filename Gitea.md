@@ -14,7 +14,7 @@ PROJECT=$(oc project --short)
 MINISHIFT_IP=$(oc project | sed 's/.*\/\([0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\).*/\1/g')
 GITEA_URL="gitea-${PROJECT}.${MINISHIFT_IP}.nip.io"
 # run the template setting the route to the current local url
-oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=${GITEA_URL}
+oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=${GITEA_URL} --param=GITEA_VERSION=1.7.5
 ```
 
 That code guesses the correct HOSTNAME as something like `gitea-ocd-builder.192.168.99.100.nip.io/` which includes your local minishift IP address which may be wrong. If it guesses wrong simply run:
