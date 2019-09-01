@@ -59,13 +59,21 @@ Note that we installed tiller using the super admin login that isn't setup by de
 
 ## Gitea on Minishift
 
-We need to fire and catch git webhooks events. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to host a Gitea server within minishift. You will also want to create a personal access token so that you don't need to supply a username/password e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-eng.git`
+We need to fire and catch git webhooks events. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to [host a Gitea server within minishift](https://github.com/ocd-scm/ocd-meta/wiki/Gitea). 
 
-After you have installed Gitea using the instruction on this wiki clone the demo app at [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app) to your laptop. Create an empty Gitea repo on minishift called `realworld-react-redux` (use this shorter name!) and push the code into Gitea: 
+You will also want to create a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" so that you can supply it as credentials in the git url so that you don't need to type the username and passsword e.g.: `http://f64960a3a63f5b6ac17916c9be2dad8dc76c7131@gitea-gitea.192.168.99.101.nip.io/username/env-eng.git`
+
+After you have installed Gitea clone the demo app at https://github.com/ocd-scm/ocd-demo-env-short.git to your laptop. Create an empty Gitea repo on minishift called `ocd-demo-env-short` and push the code into Gitea: 
 
 ```
-# note! look in the minishift webconsole to see the hostname used by gitea
-git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/<you>/react-redux-realworld
+# this should print the gitea url. If it doesn't set it manually
+GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
+# set this to your access token
+ACCESS_TOKEN=f64960a3a63f5b6ac17916c9be2dad8dc76c7131
+# set this to your username in gitea that matches where you repos are 
+USER_NAME=simbo1905
+# add the code into gitea
+git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/ocd-demo-env-short.git
 git push minishift master
 ```
 
