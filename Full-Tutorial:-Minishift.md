@@ -21,22 +21,42 @@ You need to:
 
 That wiki page also explains how to setup a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" which can be used to push changes without a username and password. 
 
-## Gitea on Minishift
+After you have installed Gitea using the instruction at the like above create an empty repo `realworld-react-redux` then use the following to clone and demo code and push it into Gitea: 
 
-We need to fire and catch git webhooks events. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to host a Gitea server within minishift. You will also want to create a personal access token so that you don't need to supply a username/password e.g.: `http://access-token@gitea-gitea.192.168.99.101.nip.io/username/env-eng.git`
-
-After you have installed Gitea using the instruction on this wiki clone the demo app at [simbo1905/react-redux-realworld-example-app](https://github.com/simbo1905/react-redux-realworld-example-app) to your laptop. Create an empty Gitea repo on minishift called `realworld-react-redux` (use this shorter name!) and push the code into Gitea: 
-
-```
-# note! look in the minishift webconsole to see the hostname used by gitea
-git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/<you>/react-redux-realworld
+```sh
+git clone https://github.com/simbo1905/react-redux-realworld-example-app realworld-react-redux
+cd realworld-react-redux
+# this should print the gitea url. If it doesn't set it manually: 
+oc project gitea
+GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
+echo $GITEA_URL
+# set this to an access token created in Gitea to avoid having to use a username and password
+ACCESS_TOKEN=f64960a3a63f5b6ac17916c9be2dad8dc76c7131
+# set this to your username in gitea needed to compute the url to your repo below 
+USER_NAME=simbo1905
+# add the gitea repo as a remote
+git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-react-redux.git
+# push the code into Gitea
 git push minishift master
 ```
 
-Clone the demo config repo at [ocd-scm/ocd-demo-env-build](https://github.com/ocd-scm/ocd-demo-env-build). Create an empty Gitea repo on minishift called `env-eng` and push the demo config into it: 
+Now we need to create a second repo for the config that will deploy our app. Create an empty Gitea repo on minishift called `env-eng` and push the demo config into it: 
 
-```
-git remote add minishift http://<personal-access-token>@<gitea-url.<your-ip>.nip.io/your/env-eng
+```sh
+cd ..
+git clone https://github.com/ocd-scm/ocd-demo-env-build
+cd ocd-demo-env-build
+# this should print the gitea url. If it doesn't set it manually: 
+oc project gitea
+GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
+echo $GITEA_URL
+# set this to an access token created in Gitea to avoid having to use a username and password
+ACCESS_TOKEN=f64960a3a63f5b6ac17916c9be2dad8dc76c7131
+# set this to your username in gitea needed to compute the url to your repo below 
+USER_NAME=simbo1905
+# add the gitea repo as a remote
+git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/ocd-demo-env-build.git
+# push the code into Gitea
 git push minishift master
 ```
 
