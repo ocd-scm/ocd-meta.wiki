@@ -5,7 +5,7 @@ In this demo we will deploy a simple `helmfile.yaml` that defines a prebuilt Rea
 Referring to the above diagram:
 
 * GitHub cannot fire events at Minishift so we will install Gitea an opensource git server that works like GitHub within Minishift. It will fire webhook events to drive installing the configuration. 
-* We will install an instance of `ocd-environment-webhook`. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out the git repo and runs [helmfile](https://github.com/roboll/helmfile) to install and upgrade our applications.   
+* We will install an instance of `ocd-environment-webhook`. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out the git repo and searches for [helmfile.yaml](https://github.com/roboll/helmfile) files to install and upgrade our applications.   
 * The backend is Tiller the Helm server that will use the kubernetes API to install or upgrade any configuration. 
 
 Here is the contents of the config git repo: 
