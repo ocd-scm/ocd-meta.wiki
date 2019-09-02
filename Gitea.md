@@ -21,6 +21,11 @@ oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea
 # note it takes a while for postgres to be ready so the gitea pod will crash a few times
 ```
 
+Note it may take a while for things to install and postgres to start. You can try to open it up with:
+
+```sh
+open http://$GITEA_URL
+```
 
 That code guesses the correct HOSTNAME as something like `gitea-ocd-builder.192.168.99.100.nip.io/` which includes your local minishift IP address which may be wrong. If it guesses wrong simply run:
 
@@ -30,9 +35,9 @@ oc expose svc gitea
 oc get routes
 ```
 
-That will recreate the right default route URL that you can open in chrome. 
+That will recreate and print out the correct default route URL that you can open. Currently, things open fine in Safari but as the minishift web console doesn't safari I tend to use Chrome. 
 
-Th first thing you should do is register to create a login then import the demo code into it ready to setup some git webhooks to fire at OCD. 
+The first thing you should do is register to create a login then import the demo code into it ready to setup some git webhooks to fire at OCD. 
 
 If your locally testing Gitea on Minishift you probably want to use a "personal access token" which is a random GUI rather than an ssh key for your git url for push access. You create one on this screen: 
 
