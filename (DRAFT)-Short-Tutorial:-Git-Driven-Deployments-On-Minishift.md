@@ -130,19 +130,19 @@ $ helm list | awk -v PROJECT=$PROJECT '$NF==PROJECT{print $0}'
 ocd-short-demo-ocd-webhook	2       	Mon Sep  2 07:14:59 2019	DEPLOYED	ocd-environment-webhook-1.0.1	           	ocd-short-demo
 ```
 
-Next setup a webhook on Gitea for the `env-eng` to hit the oc-environment-webhook supplying the secret. We can generate the host/port of the webhook with an oc lookup run this command to see what it outputs:
+Next setup a webhook on Gitea for the `ocd-demo-env-short` repo to hit the oc-environment-webhook supplying the secret. We can use oc to generate the webhook URL :
 
 ```sh
 $ oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-environment-webhook"}'
 ```
 
-That outputs the following webhook url for me "http://ocd-environment-ocd-short-demo.192.168.99.100.nip.io/hooks/ocd-environment-webhook". We also need to know the webhook secret to authenticate the git server to the webhook app. You can look that up with: 
+That outputs for me "http://ocd-environment-ocd-short-demo.192.168.99.100.nip.io/hooks/ocd-environment-webhook". We also need to know the webhook secret to authenticate the git server to the webhook app. You can look that up with: 
 
 ```sh
 oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 ```
 
-That outputs a random 10 char alphanumeric password. Here is what the webhook looks like on my gitea: 
+That outputs a random 10 char alphanumeric password. Use the gitea console to go to the settings for the repo and set up a webhook of type `application-json` to push all events to the webhook. Here is what such a webhook looks like on my gitea you will have to set your own details: 
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/gitea-webhook.png)
 
