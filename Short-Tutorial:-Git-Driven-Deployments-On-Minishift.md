@@ -50,7 +50,7 @@ In a real system we might have many apps or microservices within their own subfo
 You need to:
 
 1. Install Minishift and get Helm and Tiller running. See these instructions [Helm Tiller on Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Helm-Tiller-on-Minishift). 
-1. Install Gitea on Minishift. See these instructions [Gitea](https://github.com/ocd-scm/ocd-meta/wiki/Gitea)
+1. Install Gitea on Minishift. See these instructions [Gitea On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Gitea-On-MiniShift)
 
 That wiki page also explains how to setup a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" which can be used to push changes without a username and password. 
 
