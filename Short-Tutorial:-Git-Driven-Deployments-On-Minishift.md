@@ -43,6 +43,8 @@ releases:
 
 That has a list of releases containing a single release of chart `ocd-meta/ocd-deployer`. It gives the application the name `react-redux-realworld` and defines that it has two replicas of the image `react-redux-realworld:v0.0.1`. The `deploy_env` sets one environment variable for the application which is a public API for the app to use. 
 
+In a real system we might have many apps or microservices within their own subfolders with their own helmfile. You can also use a top-level `secrets` folder containing a helmfile that defines many shared secrets as releases of the `ocd-secret` chart where the secrets are encrypted within git. You can also use a top-level `config-map` folder with a helmfile defining many shared `ocd-configmap` releases of shared configuration. 
+
 ## Prerequisites
 
 You need to:
