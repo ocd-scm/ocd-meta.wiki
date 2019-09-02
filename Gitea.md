@@ -7,6 +7,9 @@ To test git OCD webhooks on Minishift you can use a Gitea server:
 We can install it along with a postgres database to store its documents using the approach at https://github.com/wkulhanek/docker-openshift-gitea i.e., 
 
 ```
+# make sure we are not setting up only as admin use a regular user
+oc logout
+oc login -u developer -p password
 # [OPTIONAL] install into its own project
 oc new-project gitea
 # compute the minishift nip.io url that will point to your local minishift
