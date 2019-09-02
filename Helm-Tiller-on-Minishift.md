@@ -1,4 +1,4 @@
-Please use stackoverflow and the minishift docs and community if you run into problems. Here are some hints about how I get it up and running on macOS:
+The most common problem with running Minishift is clashes with older installations of virtual machine software or virtualisation drivers. As Minishift can run on three different operating systems using more than one virtualization technology on each so I am unlikely to be able to help you debug. Please use stackoverflow and the minishift docs and community if you run into problems. Here are some hints about how I get it up and running on macOS:
 
 ```sh
 # i used homebrew
@@ -12,6 +12,8 @@ minishift start --vm-driver virtualbox \
   --openshift-version v3.11.0
 eval $(minishift oc-env)
 ```
+
+
 
 You will also need helm and helmfile I installed them on macOS using brew:
 
@@ -54,3 +56,5 @@ helm init --service-account tiller --tiller-namespace tiller-namespace
 # Note: you will need to export this env var in every shell you wish to use 'helm list' etc
 export TILLER_NAMESPACE=tiller-namespace
 ```
+
+Note that we installed tiller using the super admin login that isn't set up by default. On a real openshift cluster you would only grant edit or admin writes to developers to specific openshift projects. The Openshift Online Pro version of these instructions show how to set up and run OCD on a multitenant cluster without cluster admin rights. 
