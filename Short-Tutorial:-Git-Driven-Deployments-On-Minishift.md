@@ -1,31 +1,38 @@
-This is the short tutorial deploys and upgrades a tagged image container from hub.docker.com. The larger OCD tutorial shows how to create your own private release builds inside of OKD using a git webhook and `ocd-builder`. This shorter tutorial we will only show using a git webhook to drive `ocd-environment-webhook` to deploy a prebuilt image from the docker.io public registry. Here is what we will set up: 
+In this demo we will deploy a simple `helmfile.yaml` that defines a prebuilt ReactJS application. The application is  a prebuilt image from the docker.io public registry. Here is what we will set up: 
 
 ![ocd environment sequence diagram](https://ocd-scm.github.io/ocd-meta/imgs/ocd-env-webhook-sequence-gitea.png)
 
 Referring to the above diagram:
 
-* We will install Gitea an opensource git server that works like github within minishift. It will fire webhook events to drive installing configuration from git push event and start app builds from git release (tag) events. 
-* We will install one instance of `ocd-environment-webhook` per logical environment. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out our config rep and runs [helmfile](https://github.com/roboll/helmfile) to install and upgrade our applications.   
-* We will run on an instance of Tiller the Helm server. This will install all the OCD releases defined in the helmfile.yaml file in our environment git repo. These are git webhook handlers, builds that create container images based on git release (tag) events, deployments to run our tagged containers, as well as secrets and config maps that configure our apps. 
+* GitHub cannot fire events at Minishift so we will install Gitea an opensource git server that works like GitHub within Minishift. It will fire webhook events to drive installing the configuration. 
+* We will install an instance of `ocd-environment-webhook`. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out the git repo and runs [helmfile](https://github.com/roboll/helmfile) to install and upgrade our applications.   
+* The backend is Tiller the Helm server that will use the kubernetes API to install or upgrade any configuration. 
+
 
 ## Prerequisites
 
-You need to install Minishift and get Helm and Tiller running. Please see these instructions [Helm Tiller on Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Helm-Tiller-on-Minishift). 
-## Gitea on Minishift
+You need to:
 
-We need to fire and catch git webhooks events. Github.com cannot hit your machine without opening up ports to the internet. Instead, you can follow the instructions on this wiki to [host a Gitea server within minishift](https://github.com/ocd-scm/ocd-meta/wiki/Gitea). You will also want to create a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" so that you can supply it as credentials in the git url. That is covered on that page. 
+1. Install Minishift and get Helm and Tiller running. See these instructions [Helm Tiller on Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Helm-Tiller-on-Minishift). 
+1. Install Gitea on Minishift. See these instructions [Gitea](https://github.com/ocd-scm/ocd-meta/wiki/Gitea)
 
-After you have installed Gitea clone the demo app at https://github.com/ocd-scm/ocd-demo-env-short.git to your laptop. Create an empty Gitea repo on minishift called `ocd-demo-env-short` and push the code into Gitea: 
+That wiki page also explains how to setup a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" which can be used to push changes without a username and password. 
+
+After you have installed Gitea we now need to clone the demo app and load the configuration into Gitea. First create an empty Gitea repo on minishift called `ocd-demo-env-short` and then push the code into Gitea: 
 
 ```sh
+git clone https://github.com/ocd-scm/ocd-demo-env-short.git
+cd ocd-demo-env-short
 # this should print the gitea url. If it doesn't set it manually
 GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
-# set this to your access token
+echo $GITEA_URL
+# set this to a access token created in Gitea to avoid having to use a username and password
 ACCESS_TOKEN=f64960a3a63f5b6ac17916c9be2dad8dc76c7131
-# set this to your username in gitea that matches where you repos are 
+# set this to your username in gitea needed to get the url to your repo below 
 USER_NAME=simbo1905
-# add the code into gitea
+# add the gitea repo as a remote
 git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/ocd-demo-env-short.git
+# push the code into Gitea
 git push minishift master
 ```
 
@@ -93,3 +100,5 @@ oc describe dc ocd-environment-webhook | awk '$1~/WEBHOOK_SECRET:/{print $2}'
 That outputs a random 10 char alphanumeric password. Use the gitea console to go to the settings for the repo and set up a webhook of type `application-json` to push all events to the webhook. Here is what such a webhook looks like on my gitea you will have to set your own details: 
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/gitea-webhook.png)
+
+Once the webhook is setup you need to fire it. To do that you can simply use the Gitea web page to edit the README.md to add a blank line. This should fire the webhook and should cause the `ocd-environment-webhook` to install the application. 
