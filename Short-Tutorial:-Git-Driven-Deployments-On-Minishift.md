@@ -102,3 +102,9 @@ That outputs a random 10 char alphanumeric password. Use the gitea console to go
 ![](https://ocd-scm.github.io/ocd-meta/imgs/gitea-webhook.png)
 
 Once the webhook is setup you need to fire it. To do that you can simply use the Gitea web page to edit the README.md to add a blank line. This should fire the webhook and should cause the `ocd-environment-webhook` to install the application. If you run into issues checkout page about [debugging](https://github.com/ocd-scm/ocd-meta/wiki/Debugging-ocd-environment-webhook-Config). 
+
+# Perform an upgrade
+
+Once the app is up you can edit the file `react-redux-realworld/helmfile.yaml` and set the version number of the image at line 13 to be version v0.0.2. You can do that locally and push up to minishift or you can edit the file on the Gitea web console. That will cause the webhook to file and the application to be upgraded with a rolling deployment. Here is a video of that happening
+
+https://www.loom.com/share/a321695dcf2146efa4599cae358d3a4c
