@@ -29,7 +29,7 @@ You can install Minishift and Tiller (the Helm server) on minishift on MacOS wit
 ```sh
 # we need the oc commandline tool to do work
 brew install openshift-cli
-# helm will install tiller and be our local tool to work with the cluster
+# helm will install tiller and be our local tool to work with charts and releases
 brew install kubernetes-helm
 # surprise! there is no true superuser by default you have to apply it as an add-on. 
 minishift addon apply admin-user
