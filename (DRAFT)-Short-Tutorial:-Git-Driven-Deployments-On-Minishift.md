@@ -87,13 +87,38 @@ git push minishift master
 Create a new project and load the webhook into it: 
 
 ```sh
+oc logout ; oc login -u developer -p password
 echo use this git repo url http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/ocd-demo-env-short.git
 # this must match where tiller is installed
 export TILLER_NAMESPACE=tiller-namespace
 # create a new proje t
 export PROJECT=ocd-short-demo
 oc new-project $PROJECT
+# upgrade to admin
+oc logout ; oc login -u admin -p admin
+oc project $PROJECT
 pushd /tmp && oc project $PROJECT && curl -L https://github.com/ocd-scm/ocd-environment-webhook/archive/v1.0.1.tar.gz | tar zxf - \
 && cd ocd-environment-webhook-1.0.1 \
 && ./wizard.sh && popd
+```
+
+It will then ask you questions such as what his the git url of the code it will checkout. Here is a transcript of setting up on my laptop:
+
+```sh
+OCD_PROJECT=ocd-short-demo
+OCD_SERVER=192.168.99.100:8443
+The git repo url? http://6d42f3eb637f802cf0b2d17411ae2c2d26eefa54@gitea-gitea.192.168.99.100.nip.io/simbo1905/ocd-demo-env-short.git
+The project where the images are built and promoted from? ocd-short-demo
+Repo name? (default: simbo1905/ocd-demo-env-short): 
+Branch ref? (default: refs/heads/master): 
+Chart instance prefix? (default: ocd-short-demo): 
+Use --insecure-no-tls-verify? (default: false): 
+Chatbot base64 encoded notify script? 
+Value of --oc-server: 192.168.99.100:8443
+Value of --tiller-namespace: tiller-namespace
+Value of --namespace: ocd-short-demo
+Value of --insecure-no-tls-verify: false
+Value of --git-url: http://6d42f3eb637f802cf0b2d17411ae2c2d26eefa54@gitea-gitea.192.168.99.100.nip.io/simbo1905/ocd-demo-env-short.git
+Value of --git-name: simbo1905/ocd-demo-env-short
+Value of 'webhook-ref': 
 ```
