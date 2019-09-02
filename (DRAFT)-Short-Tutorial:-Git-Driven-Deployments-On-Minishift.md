@@ -55,7 +55,17 @@ helm init --service-account tiller --tiller-namespace tiller-namespace
 export TILLER_NAMESPACE=tiller-namespace
 ```
 
-Note that we installed tiller using the super admin login that isn't setup by default. Obviously, on a real openshift cluster you would only grant edit or admin writes to developers to specific openshift projects. The openshift online pro version of these instructions show how to set up and run OCD on a multitenant cluster as a normal user. You don't need cluster admin to use OCD you can run it on an service where you only have project owner and project admin access to your own namespace. 
+Note that we installed tiller using the super admin login that isn't setup by default. You don't need cluster admin to use OCD you can run it on a service where you only have project owner and project admin access to your own namespace. Obviously, on a real openshift cluster, you would only grant edit or admin writes to developers to specific openshift projects. The openshift online pro version of these instructions show how to set up on a multitenant cluster as a normal user.  
+
+We now need the `helm` and `helmfile` clients that match the version of tiller that has been installed. Mine are: 
+
+```sh
+○ → helm version
+Client: &version.Version{SemVer:"v2.14.3", GitCommit:"0e7f3b6637f7af8fcfddb3d2941fcc7cbebb0085", GitTreeState:"clean"}
+
+○ → helmfile --version
+helmfile version v0.81.0
+```
 
 ## Gitea on Minishift
 
