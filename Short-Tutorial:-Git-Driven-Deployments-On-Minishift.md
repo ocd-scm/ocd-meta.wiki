@@ -101,4 +101,4 @@ That outputs a random 10 char alphanumeric password. Use the gitea console to go
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/gitea-webhook.png)
 
-Once the webhook is setup you need to fire it. To do that you can simply use the Gitea web page to edit the README.md to add a blank line. This should fire the webhook and should cause the `ocd-environment-webhook` to install the application. 
+Once the webhook is setup you need to fire it. To do that you can simply use the Gitea web page to edit the README.md to add a blank line. This should fire the webhook and should cause the `ocd-environment-webhook` to install the application. If you run into issues checkout page about [debugging](https://github.com/ocd-scm/ocd-meta/wiki/Debugging-ocd-environment-webhook-Config). 
