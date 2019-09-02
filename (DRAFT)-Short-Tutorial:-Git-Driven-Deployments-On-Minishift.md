@@ -27,6 +27,8 @@ Note that Safari doesn't like the minishift ssl cert you will have to use Chrome
 You can install Minishift and Tiller (the Helm server) on minishift on MacOS with a VirtualBox VM using: 
 
 ```sh
+# we need the oc commandline tool to do work
+brew install openshift-cli
 # helm will install tiller and be our local tool to work with the cluster
 brew install kubernetes-helm
 # surprise! there is no true superuser by default you have to apply it as an add-on. 
@@ -145,4 +147,3 @@ oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
 That outputs a random 10 char alphanumeric password. Use the gitea console to go to the settings for the repo and set up a webhook of type `application-json` to push all events to the webhook. Here is what such a webhook looks like on my gitea you will have to set your own details: 
 
 ![](https://ocd-scm.github.io/ocd-meta/imgs/gitea-webhook.png)
-
