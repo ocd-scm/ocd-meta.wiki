@@ -12,57 +12,14 @@ Referring to the above diagram:
 * We will install one instance of `ocd-environment-webhook` per logical environment. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out our config rep and runs [helmfile](https://github.com/roboll/helmfile) to install and upgrade our applications.   
 * We will run on an instance of Tiller the Helm server. This will install all the OCD releases defined in the helmfile.yaml file in our environment git repo. These are git webhook handlers, builds that create container images based on git release (tag) events, deployments to run our tagged containers, as well as secrets and config maps that configure our apps. 
 
-## Installing Minishift
+## Prerequisites
 
-The most common problem with running Minishift is clashes with older installations of virtual machine software or virtualisation drivers. As Minishift can run on three different operating systems using more than one virtualization technology on each so I am unable to provide any support. Please seek support for running Minishift on so.com and the minishift community documentation. Here are the steps for how I set it up on macOS. You may find you need to upgrade or downgrade VirtualBox to find a version compatible with the minishift version you use. Here I am using openshift v3.11.0 if you run into version mismatches you might try upgrading to newer version of openshift: 
+You need to:
 
-```
-brew cask install minishift
-brew install kubernetes-helm
-minishift start --vm-driver virtualbox --cpus 2 --memory 8GB --disk-size 100GB --profile helm211 --openshift-version v3.11.0
-eval $(minishift oc-env)
-```
+1. Install Minishift and get Helm and Tiller running. See these instructions [Helm Tiller on Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Helm-Tiller-on-Minishift). 
+1. Install Gitea on Minishift. See these instructions [Gitea](https://github.com/ocd-scm/ocd-meta/wiki/Gitea)
 
-If you find bugs running OCD against a newer version of openshift running in a _working_ Minishift please do raise a GitHub issue.
-
-## Helm Tiller on Minishift
-
-Note that Safari doesn't like the minishift ssl cert you will have to use Chrome to run the web console. 
-You can install Minishift and Tiller (the Helm server) on minishift on MacOS with a VirtualBox VM using: 
-
-```
-# we need the oc commandline tool
-brew install openshift-cli
-# helm will install tiller and be our local tool to work with charts and releases
-brew install kubernetes-helm
-# surprise! there is no true superuser by default you have to apply it as an add-on. 
-minishift addon apply admin-user
-# note as the superuse to install tiller into its own namespace
-oc login -u admin -p admin
-# important! OCD demo scripts expect to `export TILLER_NAMESPACE=tiller-namespace` matches this project:
-oc new-project tiller-namespace
-# create a system account for tiller
-oc create sa tiller
-# in a real cluster I wouldn't grant Tiller cluster admin I would grant it edit on specific projects
-oc adm policy add-cluster-role-to-user cluster-admin -z tiller
-# the default developer user must be able to "see" teller from outside of minishift
-oc policy add-role-to-user view developer -n tiller-namespace
-oc create role podreader --verb=get,list,watch --resource=pod -n tiller-namespace
-oc adm policy add-role-to-user podreader developer --role-namespace=tiller-namespace -n tiller-namespace
-# our regular developer user must be able to communicate with tiller from outside of minishift
-oc create role portforward --verb=create,get,list,watch --resource=pods/portforward -n tiller-namespace
-oc adm policy add-role-to-user portforward developer --role-namespace=tiller-namespace -n tiller-namespace
-# our regular develpoer should see that the roles are installed when running the wizard to not get warnings
-oc create role rolereader --verb=get,list,watch --resource=roles -n tiller-namespace
-oc adm policy add-role-to-user rolereader developer --role-namespace=tiller-namespace -n tiller-namespace
-
-# install tiller
-helm init --service-account tiller --tiller-namespace tiller-namespace
-# Note: you will need to export this env var in every shell you wish to use 'helm list' etc
-export TILLER_NAMESPACE=tiller-namespace
-```
-
-Note that we installed tiller using the super admin login that isn't setup by default. Obviously, on a real openshift cluster you would only grant edit or admin writes to developers to specific openshift projects. The openshift online pro version of these instructions show how to set up and run OCD on a multitenant cluster as a normal user. You don't need cluster admin to use OCD you can run it on an service where you only have project owner and project admin access to your own namespace. 
+That wiki page also explains how to setup a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" which can be used to push changes without a username and password. 
 
 ## Gitea on Minishift
 
