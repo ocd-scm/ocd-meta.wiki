@@ -96,6 +96,7 @@ export TILLER_NAMESPACE=tiller-namespace
 # create a new proje t
 export PROJECT=ocd-short-demo
 oc new-project $PROJECT
+oc project $PROJECT
 # upgrade to admin
 oc logout ; oc login -u admin -p admin
 oc project $PROJECT
