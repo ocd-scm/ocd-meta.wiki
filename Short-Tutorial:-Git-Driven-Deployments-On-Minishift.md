@@ -1,4 +1,4 @@
-In this demo we will deploy a simple `helmfile.yaml` that defines a prebuilt ReactJS application. The application is  a prebuilt image from the docker.io public registry. Here is what we will set up: 
+In this demo we will deploy a simple `helmfile.yaml` that runs a prebuilt ReactJS application. The application is a prebuilt image from the docker.io public registry. Here is what we will set up: 
 
 ![ocd environment sequence diagram](https://ocd-scm.github.io/ocd-meta/imgs/ocd-env-webhook-sequence-gitea.png)
 
