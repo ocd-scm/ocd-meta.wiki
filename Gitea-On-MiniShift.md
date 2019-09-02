@@ -1,4 +1,3 @@
-# Gitea On MiniShift
 
 To test git OCD webhooks on Minishift you can use a Gitea server:
 
