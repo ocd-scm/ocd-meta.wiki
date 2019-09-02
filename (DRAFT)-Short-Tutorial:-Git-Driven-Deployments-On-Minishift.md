@@ -17,7 +17,6 @@ You need to install Minishift. Please use stackoverflow and the minishift docs a
 
 ```sh
 brew cask install minishift
-brew install kubernetes-helm
 minishift start --vm-driver virtualbox --cpus 2 --memory 8GB --disk-size 100GB --profile helm211 --openshift-version v3.11.0
 eval $(minishift oc-env)
 ```
@@ -28,6 +27,8 @@ Note that Safari doesn't like the minishift ssl cert you will have to use Chrome
 You can install Minishift and Tiller (the Helm server) on minishift on MacOS with a VirtualBox VM using: 
 
 ```sh
+# helm will install tiller and be our local tool to work with the cluster
+brew install kubernetes-helm
 # surprise! there is no true superuser by default you have to apply it as an add-on. 
 minishift addon apply admin-user
 # note as the superuse to install tiller into its own namespace
@@ -57,14 +58,10 @@ export TILLER_NAMESPACE=tiller-namespace
 
 Note that we installed tiller using the super admin login that isn't setup by default. You don't need cluster admin to use OCD you can run it on a service where you only have project owner and project admin access to your own namespace. Obviously, on a real openshift cluster, you would only grant edit or admin writes to developers to specific openshift projects. The openshift online pro version of these instructions show how to set up on a multitenant cluster as a normal user.  
 
-We now need the `helm` and `helmfile` clients that match the version of tiller that has been installed. Mine are: 
+Finally, we need the `helmfile` client to work with helm in a declarative manner: 
 
 ```sh
-○ → helm version
-Client: &version.Version{SemVer:"v2.14.3", GitCommit:"0e7f3b6637f7af8fcfddb3d2941fcc7cbebb0085", GitTreeState:"clean"}
-
-○ → helmfile --version
-helmfile version v0.81.0
+brew install helmfile
 ```
 
 ## Gitea on Minishift
