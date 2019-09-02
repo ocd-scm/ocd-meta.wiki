@@ -1,4 +1,4 @@
-This is the short tutorial deploys and upgrades a tagged image container from hub.docker.com. The larger OCD tutorial shows how to create your own private release builds inside of OKD using a git webhook and `ocd-builder`. This shorter tutorial we will only show using a git webhook to drive `ocd-environment-webhook` to deploy prebuilt images. Here is what we will set up: 
+This is the short tutorial deploys and upgrades a tagged image container from hub.docker.com. The larger OCD tutorial shows how to create your own private release builds inside of OKD using a git webhook and `ocd-builder`. This shorter tutorial we will only show using a git webhook to drive `ocd-environment-webhook` to deploy a prebuilt image from the docker.io public registry. Here is what we will set up: 
 
 ![ocd environment sequence diagram](https://ocd-scm.github.io/ocd-meta/imgs/ocd-env-webhook-sequence-gitea.png)
 
