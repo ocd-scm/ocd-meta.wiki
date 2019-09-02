@@ -8,7 +8,7 @@ Referring to the above diagram:
 * We will install an instance of `ocd-environment-webhook`. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out the git repo and searches for [helmfile.yaml](https://github.com/roboll/helmfile) files to install and upgrade our applications.   
 * The backend is Tiller the Helm server that will use the kubernetes API to install or upgrade any configuration. 
 
-Here is the contents of the config git repo: 
+Here is the contents of the [config git repo](https://github.com/ocd-scm/ocd-demo-env-short) we will deploy: 
 
 ```sh
 $ tree
@@ -20,7 +20,7 @@ $ tree
 | |____helmfile.yaml
 ```
 
-We only have a single application in the subfolder `realworld-react-redux`. The `ocd-pre-apply-hook` is just a global hook run before the hemlfile is applied. In this case, it simply invokes `import-images.sh` to load the demo images into openshift. We recommend using `ocd-builder` to create release builds from a git webhook which is covered by the bigger tutorial. The full helmfile that runs the application is as follows:
+We only have a single application in the subfolder `realworld-react-redux`. The `ocd-pre-apply-hook` is just a global hook run before the hemlfile is applied as helmfile doesn't have that feature yet. In this case, that hook script simply invokes `import-images.sh` to load the demo images into openshift. We recommend using `ocd-builder` to create release builds from a git webhook which is covered by the bigger tutorial. The full helmfile that runs the application is as follows:
 
 ```yaml
 repositories:
@@ -43,7 +43,7 @@ releases:
 
 That has a list of releases containing a single release of chart `ocd-meta/ocd-deployer`. It gives the application the name `react-redux-realworld` and defines that it has two replicas of the image `react-redux-realworld:v0.0.1`. The `deploy_env` sets one environment variable for the application which is a public API for the app to use. 
 
-In a real system we might have many apps or microservices within their own subfolders with their own helmfile. You can also use a top-level `secrets` folder containing a helmfile that defines many shared secrets as releases of the `ocd-secret` chart where the secrets are encrypted within git. You can also use a top-level `config-map` folder with a helmfile defining many shared `ocd-configmap` releases of shared configuration. 
+In a real system, we might have many apps or microservices within their own subfolders with their own helmfile. You can also use a top-level `secrets` folder containing a helmfile that defines many shared secrets as releases of the `ocd-secret` chart where the secrets are encrypted within git. You can also use a top-level `config-map` folder with a helmfile defining many shared `ocd-configmap` releases of shared configuration. 
 
 ## Prerequisites
 
@@ -139,8 +139,18 @@ That outputs a random 10 char alphanumeric password. Use the gitea console to go
 
 Once the webhook is setup you need to fire it. To do that you can simply use the Gitea web page to edit the README.md to add a blank line. This should fire the webhook and should cause the `ocd-environment-webhook` to install the application. If you run into issues checkout page about [debugging](https://github.com/ocd-scm/ocd-meta/wiki/Debugging-ocd-environment-webhook-Config). 
 
-# Perform an upgrade
+# Perform Upgrade and Rollback
 
 Once the app is up you can edit the file `react-redux-realworld/helmfile.yaml` and set the version number of the image at line 13 to be version v0.0.2. You can do that locally and push up to minishift or you can edit the file on the Gitea web console. That will cause the webhook to file and the application to be upgraded with a rolling deployment. Here is a video of that happening
 
 https://www.loom.com/share/a321695dcf2146efa4599cae358d3a4c
+
+Let's say that that was a bad idea and the new version has a crash bug. You can now use helm to perform a rollback to the release 1 of our application:
+
+```sh
+$ helm rollback ocd-short-demo-realworld 1
+Rollback was a success.
+```
+
+Enjoy!
+
