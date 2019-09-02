@@ -1,4 +1,4 @@
-# Gitea On MiniShift
+1. # Gitea On MiniShift
 
 To test git OCD webhooks on Minishift you can use a Gitea server:
 
@@ -17,7 +17,7 @@ PROJECT=$(oc project --short)
 MINISHIFT_IP=$(oc project | sed 's/.*\/\([0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\).*/\1/g')
 GITEA_URL="gitea-${PROJECT}.${MINISHIFT_IP}.nip.io"
 # run the template setting the route to the current local url
-oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=${GITEA_URL} --param=GITEA_VERSION=1.7.5
+oc new-app -f https://raw.githubusercontent.com/wkulhanek/docker-openshift-gitea/master/openshift/gitea-persistent-template.yaml --param=HOSTNAME=${GITEA_URL} --param=GITEA_VERSION=1.9.3 --param=GITEA_IMAGE=docker.io/simonmassey/gitea
 # note it takes a while for postgres to be ready so the gitea pod will crash a few times
 ```
 
