@@ -31,6 +31,10 @@ Note that Safari doesn't like the minishift ssl cert you will have to use Chrome
 You can install Minishift and Tiller (the Helm server) on minishift on MacOS with a VirtualBox VM using: 
 
 ```
+# we need the oc commandline tool
+brew install openshift-cli
+# helm will install tiller and be our local tool to work with charts and releases
+brew install kubernetes-helm
 # surprise! there is no true superuser by default you have to apply it as an add-on. 
 minishift addon apply admin-user
 # note as the superuse to install tiller into its own namespace
