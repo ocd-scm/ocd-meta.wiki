@@ -8,6 +8,40 @@ Referring to the above diagram:
 * We will install an instance of `ocd-environment-webhook`. This is a small [adnanh/webhook](https://github.com/adnanh/webhook) go app that checks out the git repo and runs [helmfile](https://github.com/roboll/helmfile) to install and upgrade our applications.   
 * The backend is Tiller the Helm server that will use the kubernetes API to install or upgrade any configuration. 
 
+Here is the contents of the config git repo: 
+
+```sh
+$ tree
+.
+|____README.md
+|____realworld-react-redux
+| |____import-images.sh
+| |____ocd-pre-apply-hook
+| |____helmfile.yaml
+```
+
+We only have a single application in the subfolder `realworld-react-redux`. The `ocd-pre-apply-hook` is just a global hook run before the hemlfile is applied. In this case, it simply invokes `import-images.sh` to load the demo images into openshift. We recommend using `ocd-builder` to create release builds from a git webhook which is covered by the bigger tutorial. The full helmfile that runs the application is as follows:
+
+```yaml
+repositories:
+  - name: ocd-meta 
+    url: https://ocd-scm.github.io/ocd-meta/charts
+releases:
+  - name: {{ requiredEnv "ENV_PREFIX" }}-realworld
+    labels: 
+      deployer: {{ requiredEnv "ENV_PREFIX" }}-realworld
+    chart: ocd-meta/ocd-deployer
+    version: "1.0.0"
+    values:
+      - name: react-redux-realworld
+      - replicas: 2
+      - imageStreamTag: "react-redux-realworld:v0.0.1"
+      - deploy_env: 
+        - name: API_ROOT
+          value: https://conduit.productionready.io/api
+```
+
+That has a list of releases containing a single release of chart `ocd-meta/ocd-deployer`. It gives the application the name `react-redux-realworld` and defines that it has two replicas of the image `react-redux-realworld:v0.0.1`. The `deploy_env` sets one environment variable for the application which is a public API for the app to use. 
 
 ## Prerequisites
 
