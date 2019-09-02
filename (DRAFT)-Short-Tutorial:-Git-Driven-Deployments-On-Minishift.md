@@ -142,7 +142,7 @@ $ oc get route ocd-environment | awk 'NR>1{print "http://" $2 "/hooks/ocd-enviro
 That outputs for me "http://ocd-environment-ocd-short-demo.192.168.99.100.nip.io/hooks/ocd-environment-webhook". We also need to know the webhook secret to authenticate the git server to the webhook app. You can look that up with: 
 
 ```sh
-oc describe dc ocd-environment-webhook | grep WEBHOOK_SECRET | awk '{print $2}'
+oc describe dc ocd-environment-webhook | awk '$1~/WEBHOOK_SECRET:/{print $2}'
 ```
 
 That outputs a random 10 char alphanumeric password. Use the gitea console to go to the settings for the repo and set up a webhook of type `application-json` to push all events to the webhook. Here is what such a webhook looks like on my gitea you will have to set your own details: 
