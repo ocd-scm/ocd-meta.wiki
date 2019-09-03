@@ -143,3 +143,5 @@ We can now fill those into a release webhook within Gitea:
 ![Gitea Release Webhook][gitea-release-webhook]
 
 [gitea-release-webhook]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/gitea-release-webhook.png?raw=true "Gitea Release Webhook"
+
+When we create a release we will now see the webhook fire and a build get pushed. 
