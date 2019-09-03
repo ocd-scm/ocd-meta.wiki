@@ -24,11 +24,12 @@ releases:
       - memory_limit: 1024Mi
       - source_repository_ref: master
       - insecureSkipTlsVerify: true
-      - source_repository_url: {{ requiredEnv "OCD_GIT_REPO" }}
+      - source_repository_url: "{{ requiredEnv "OCD_GIT_REPO" }}"
       - openshiftServer: "{{ requiredEnv "OPENSHIFT_SERVER" }}"
-      - project: {{ requiredEnv "PROJECT" }}
-      # note that this included file is git-secret encrypted!
-      - "app_key.yaml"
+      - project: "{{ requiredEnv "PROJECT" }}"
+      - build_env: 
+        - name: APP_KEY
+          value: "{{ requiredEnv "APP_KEY" }}"
   - name: {{ requiredEnv "ENV_PREFIX" }}-realworld-webhook
     labels:
       ocd-builder-webhook: realworld
@@ -36,8 +37,8 @@ releases:
     version: "1.0.0"
     values:
       - name: webhook-realworld
-      - webhookRepFullname: {{ requiredEnv "OCD_GIT_PATH" }}
-      - buildNamespace: {{ requiredEnv "PROJECT" }}
+      - webhookRepFullname: "{{ requiredEnv "OCD_GIT_PATH" }}"
+      - buildNamespace: "{{ requiredEnv "PROJECT" }}"
       - build: realworld
       - insecureSkipTlsVerify: true
       - deploy_env: 
@@ -99,7 +100,7 @@ export OPENSHIFT_SERVER=$(oc project |  awk '{
 export PROJECT=$(oc project --short)
 export OCD_GIT_PATH=$USER_NAME/realworld-react-redux
 export APP_KEY="base64:IigkzEpgQNbASQjHFXXNtxfF1+zHBbpMYAgBxosCisE="
-https://gist.githubusercontent.com/simbo1905/662aedce794bd6b74301f61a8087f510/raw/cdff27fa710963e484f4b003975b84764b2f4433/helmfile.yaml
+wget https://gist.githubusercontent.com/simbo1905/662aedce794bd6b74301f61a8087f510/raw/cdff27fa710963e484f4b003975b84764b2f4433/helmfile.yaml
 helmfile apply
 set +a
 ```
