@@ -6,7 +6,7 @@ Here is what this shorter tutorial will setup:
 
 [ocd-build-sequence]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/build-sequence-diagram.png?raw=true "OCD Builder Sequence"
 
-Fortunately the configuration to do this isn't so large: 
+Fortunately, the configuration to do this isn't so large: 
 
 ```yaml
 repositories:
@@ -45,7 +45,7 @@ releases:
           value: "{{ requiredEnv "OPENSHIFT_SERVER" }}"
 ```
 
-In that `helmfile.yaml` there are two releases. One of them is of chart type 
+In that `helmfile.yaml` there are two releases. One of them is the `ocd-builder` that will build the code and tag it. The other is the `ocd-builder-webhook` that will catch the release webhook, extract the  trigger a build of the code with   
 
 ## Prerequisites
 
@@ -58,7 +58,7 @@ That wiki page also explains how to set up a personal access token which is some
 
 ## Code Setup
 
-We need to load the demo code into a Gitea repo where we will setup a git release webhook. Create a Gitea repo `realworld-react-redux` then load the demo code into with:
+We need to load the demo code into a Gitea repo where we will set up a git release webhook. Create a Gitea repo `realworld-react-redux` then load the demo code into with:
 
 ```sh
 git clone https://github.com/simbo1905/react-redux-realworld-example-app.git
@@ -67,11 +67,39 @@ cd react-redux-realworld-example-app
 GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
 echo $GITEA_URL
 # set this to a access token created in Gitea to avoid having to use a username and password
-ACCESS_TOKEN=f64960a3a63f5b6ac17916c9be2dad8dc76c7131
+ACCESS_TOKEN=120252b9871e487dcb78bc9217b3f91e3bc29504
 # set this to your username in gitea needed to get the url to your repo below 
 USER_NAME=you_not_me
 # add the gitea repo as a remote
-git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/ocd-demo-env-short.git
+git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-react-redux.git
 # push the code into Gitea
 git push minishift master
+```
+
+## Build Infrastructure Setup
+
+We do not recommend setting up a build environment by running local scripts. We recommend that you deploy and update a build environment by pushing a `helmfile.yaml` into a git repo. We could modify the [Short Tutorial: Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift) to deploy the yaml above. In the interest of time we will skip that and deploy the yaml directly: 
+
+```sh
+oc logout
+oc login -u developer -p password
+oc new-project build-env
+oc project build-env
+oc import-image nodejs-8-rhel7:latest --from='registry.access.redhat.com/rhscl/nodejs-8-rhel7:latest' --confirm
+pushd /tmp
+set -a
+export ENV_PREFIX=build
+export OCD_GIT_REPO=http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-react-redux.git
+export OPENSHIFT_SERVER=$(oc project |  awk '{
+  str = $NF
+  gsub(/"/, "", str)
+  sub(/.$/, "", str)  
+  print str
+}')
+export PROJECT=$(oc project --short)
+export OCD_GIT_PATH=$USER_NAME/realworld-react-redux
+export APP_KEY="base64:IigkzEpgQNbASQjHFXXNtxfF1+zHBbpMYAgBxosCisE="
+https://gist.githubusercontent.com/simbo1905/662aedce794bd6b74301f61a8087f510/raw/cdff27fa710963e484f4b003975b84764b2f4433/helmfile.yaml
+helmfile apply
+set +a
 ```
