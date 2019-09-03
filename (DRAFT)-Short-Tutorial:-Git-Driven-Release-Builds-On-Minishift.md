@@ -109,8 +109,27 @@ set +a
 This should give us the two releases defined in the hemlfile:
 
 ```sh
-$helm list --namespace=build-env
+$ helm list --namespace=build-env
 NAME                    REVISION        UPDATED                         STATUS          CHART                           APP VERSION     NAMESPACE
 build-realworld         1               Mon Sep  2 17:43:42 2019        DEPLOYED        ocd-builder-1.0.0                               build-env
 build-realworld-webhook 1               Mon Sep  2 17:43:42 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       build-env
 ```
+
+### Release Build Webhook
+
+Now that we have the build infrastructure we can look up the URL for the ocd-builder-webhook:
+
+```sh
+$ oc get route webhook-realworld | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
+http://webhook-realworld-build-env.192.168.99.100.nip.io/hooks/ocd-builder
+```
+
+We can also lookup the secret: 
+
+```sh
+$ oc describe dc webhook-realworld | grep WEBHOOK_SECRET | awk '{print $2}'
+PMQPBPSbR7
+```
+
+We can now fill those into a release webhook within Gitea:
+
