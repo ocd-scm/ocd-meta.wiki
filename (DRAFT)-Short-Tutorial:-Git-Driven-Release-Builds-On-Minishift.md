@@ -111,6 +111,33 @@ export OCD_GIT_PATH=$USER_NAME/realworld-react-redux
 export APP_KEY="base64:IigkzEpgQNbASQjHFXXNtxfF1+zHBbpMYAgBxosCisE="
 wget https://gist.githubusercontent.com/simbo1905/662aedce794bd6b74301f61a8087f510/raw/cdff27fa710963e484f4b003975b84764b2f4433/helmfile.yaml
 helmfile apply
+SECRET_NAME=$(
+    oc describe sa sa-tag-realworld |
+    awk -F': *' '
+        $2  { KEY=$1 ; VALUE=$2;  }
+        !$2 {          VALUE=$1; }
+        KEY=="Mountable secrets" && VALUE !~ /docker/ { gsub(/^[ \t]+/, "", VALUE);print VALUE }
+    '
+)
+echo "SECRET_NAME=$SECRET_NAME"
+oc patch -n "$PROJECT" bc/tag-realworld -p "$(
+cat <<EOF
+{
+    "spec": {
+        "source": {
+            "secrets": [
+                {
+                    "secret": {
+                        "name": "$SECRET_NAME"
+                    },
+                    "destinationDir": "/sa-secret-volume"
+                }
+            ]
+        }
+    }
+}
+EOF
+)"
 ```
 
 This should give us the two releases defined in the hemlfile:
