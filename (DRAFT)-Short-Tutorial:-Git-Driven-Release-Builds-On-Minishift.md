@@ -2,7 +2,7 @@ Minishift lets you run OKD on your laptop. There is another short demo that show
 
 Here is what this shorter tutorial will setup: 
 
-![alt text][ocd-build-sequence]
+![OCD Builder Sequence][ocd-build-sequence]
 
 [ocd-build-sequence]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/build-sequence-diagram.png?raw=true "OCD Builder Sequence"
 
@@ -68,9 +68,9 @@ cd react-redux-realworld-example-app
 GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
 echo $GITEA_URL
 # set this to a access token created in Gitea to avoid having to use a username and password
-ACCESS_TOKEN=120252b9871e487dcb78bc9217b3f91e3bc29504
+ACCESS_TOKEN=3ce707af1259aae13ee82a85b6a3f6fbeb8982f8
 # set this to your username in gitea needed to get the url to your repo below 
-USER_NAME=you_not_me
+USER_NAME=simbo1905
 # add the gitea repo as a remote
 git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-react-redux.git
 # push the code into Gitea
@@ -82,13 +82,21 @@ git push minishift master
 We do not recommend setting up a build environment by running local scripts. We recommend that you deploy and update a build environment by pushing a `helmfile.yaml` into a git repo. We could modify the [Short Tutorial: Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift) to deploy the yaml above. In the interest of time we will skip that and deploy the yaml directly: 
 
 ```sh
+oc project gitea
+# this should print the gitea url. If it doesn't set it manually
+GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
+echo $GITEA_URL
+# set this to a access token created in Gitea to avoid having to use a username and password
+ACCESS_TOKEN=3ce707af1259aae13ee82a85b6a3f6fbeb8982f8
+# set this to your username in gitea needed to get the url to your repo below 
+USER_NAME=simbo1905
+# add the gitea repo as a remote
 oc logout
 oc login -u admin -p admin
 oc new-project build-env
 oc project build-env
 oc import-image nodejs-8-rhel7:latest --from='registry.access.redhat.com/rhscl/nodejs-8-rhel7:latest' --confirm
 pushd /tmp
-set -a
 export TILLER_NAMESPACE=tiller-namespace
 export ENV_PREFIX=build
 export OCD_GIT_REPO=http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-react-redux.git
@@ -103,7 +111,6 @@ export OCD_GIT_PATH=$USER_NAME/realworld-react-redux
 export APP_KEY="base64:IigkzEpgQNbASQjHFXXNtxfF1+zHBbpMYAgBxosCisE="
 wget https://gist.githubusercontent.com/simbo1905/662aedce794bd6b74301f61a8087f510/raw/cdff27fa710963e484f4b003975b84764b2f4433/helmfile.yaml
 helmfile apply
-set +a
 ```
 
 This should give us the two releases defined in the hemlfile:
@@ -133,3 +140,6 @@ PMQPBPSbR7
 
 We can now fill those into a release webhook within Gitea:
 
+![Gitea Release Webhook][gitea-release-webhook]
+
+[gitea-release-webhook]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/gitea-release-webhook.png?raw=true "Gitea Release Webhook"
