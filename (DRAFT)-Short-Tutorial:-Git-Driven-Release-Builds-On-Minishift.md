@@ -45,6 +45,8 @@ releases:
           value: "{{ requiredEnv "OPENSHIFT_SERVER" }}"
 ```
 
+In that `helmfile.yaml` there are two releases. One of them is of chart type 
+
 ## Prerequisites
 
 You need to:
@@ -52,8 +54,24 @@ You need to:
 1. Install Minishift and get Helm and Tiller running. See these instructions [Helm Tiller on Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Helm-Tiller-on-Minishift). 
 1. Install Gitea on Minishift. See these instructions [Gitea On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Gitea-On-MiniShift)
 
-That wiki page also explains how to setup a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" which can be used to push changes without a username and password. 
+That wiki page also explains how to set up a personal access token which is some uuid like "f64960a3a63f5b6ac17916c9be2dad8dc76c7131" which can be used to push changes without a username and password. 
 
 ## Code Setup
 
-We need two Gitea repos to set this up. One will hold the https://realworld.io ReactJS demo code. We will add a release webhook to trigger release builds. We also need a repo to set up the infrasture setup in the diagram above. 
+We need to load the demo code into a Gitea repo where we will setup a git release webhook. Create a Gitea repo `realworld-react-redux` then load the demo code into with:
+
+```sh
+git clone https://github.com/simbo1905/react-redux-realworld-example-app.git
+cd react-redux-realworld-example-app
+# this should print the gitea url. If it doesn't set it manually
+GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
+echo $GITEA_URL
+# set this to a access token created in Gitea to avoid having to use a username and password
+ACCESS_TOKEN=f64960a3a63f5b6ac17916c9be2dad8dc76c7131
+# set this to your username in gitea needed to get the url to your repo below 
+USER_NAME=you_not_me
+# add the gitea repo as a remote
+git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/ocd-demo-env-short.git
+# push the code into Gitea
+git push minishift master
+```
