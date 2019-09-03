@@ -1,4 +1,4 @@
-Minishift lets you run OKD on your laptop. There is another short demo that shows [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift) using pre-built images deployed onto Minishift. In this demo we will complete the picture by setting up a git webhook for tag events that triggers are release build that is  ready to deploy. The [full tutorial](https://github.com/ocd-scm/ocd-meta/wiki/Full-Tutorial:-Minishift) shows how to set up everything up with multiple environments on Minishift.
+Minishift lets you run OKD on your laptop. There is another short demo that shows [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift) using pre-built images deployed onto Minishift. In this demo we will complete the picture by setting up a git webhook for tag events that triggers are release build that is ready to deploy. The [full tutorial](https://github.com/ocd-scm/ocd-meta/wiki/Full-Tutorial:-Minishift) shows how to set up everything up with multiple environments on Minishift.
 
 Here is what this shorter tutorial will setup: 
 
@@ -83,12 +83,13 @@ We do not recommend setting up a build environment by running local scripts. We 
 
 ```sh
 oc logout
-oc login -u developer -p password
+oc login -u admin -p admin
 oc new-project build-env
 oc project build-env
 oc import-image nodejs-8-rhel7:latest --from='registry.access.redhat.com/rhscl/nodejs-8-rhel7:latest' --confirm
 pushd /tmp
 set -a
+export TILLER_NAMESPACE=tiller-namespace
 export ENV_PREFIX=build
 export OCD_GIT_REPO=http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-react-redux.git
 export OPENSHIFT_SERVER=$(oc project |  awk '{
@@ -103,4 +104,13 @@ export APP_KEY="base64:IigkzEpgQNbASQjHFXXNtxfF1+zHBbpMYAgBxosCisE="
 wget https://gist.githubusercontent.com/simbo1905/662aedce794bd6b74301f61a8087f510/raw/cdff27fa710963e484f4b003975b84764b2f4433/helmfile.yaml
 helmfile apply
 set +a
+```
+
+This should give us the two releases defined in the hemlfile:
+
+```sh
+$helm list --namespace=build-env
+NAME                    REVISION        UPDATED                         STATUS          CHART                           APP VERSION     NAMESPACE
+build-realworld         1               Mon Sep  2 17:43:42 2019        DEPLOYED        ocd-builder-1.0.0                               build-env
+build-realworld-webhook 1               Mon Sep  2 17:43:42 2019        DEPLOYED        ocd-builder-webhook-1.0.0                       build-env
 ```
