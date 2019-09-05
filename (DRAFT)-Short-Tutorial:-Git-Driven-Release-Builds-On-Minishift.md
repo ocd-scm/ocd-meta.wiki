@@ -154,7 +154,7 @@ build-realworld-webhook 1               Mon Sep  2 17:43:42 2019        DEPLOYED
 Now that we have the build infrastructure we can look up the URL for the ocd-builder-webhook:
 
 ```sh
-$ oc get route realworld-build-envd | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
+$ oc get route realworld-build-env | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
 http://webhook-realworld-build-env.192.168.99.100.nip.io/hooks/ocd-builder
 ```
 
