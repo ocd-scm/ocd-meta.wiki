@@ -57,4 +57,4 @@ helm init --service-account tiller --tiller-namespace tiller-namespace
 export TILLER_NAMESPACE=tiller-namespace
 ```
 
-Note that we installed tiller using the super admin login that isn't set up by default. On a real openshift cluster you would only grant edit or admin writes to developers to specific openshift projects. The Openshift Online Pro version of these instructions show how to set up and run OCD on a multitenant cluster without cluster admin rights. 
+Note that we installed tiller using the super admin login that isn't set up by default. On a real openshift cluster you would only grant Tiller edit or admin writes to specific openshift projects. The Openshift Online Pro version of these instructions show how to set up and run OCD on a multitenant cluster without cluster admin rights. 
