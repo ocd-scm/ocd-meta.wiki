@@ -4,7 +4,7 @@ Here is what this shorter tutorial will setup:
 
 ![OCD Builder Sequence][ocd-build-sequence]
 
-[ocd-build-sequence]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/build-sequence-diagram.png?raw=true "OCD Builder Sequence"
+[ocd-build-sequence]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/ocd-release-build-sequence.png?raw=true "OCD Builder Sequence"
 
 Fortunately, the configuration to do this isn't so large: 
 
