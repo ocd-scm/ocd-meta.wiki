@@ -6,7 +6,7 @@ Here is what this shorter tutorial will setup:
 
 [ocd-build-sequence]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/ocd-release-build-sequence.png?raw=true "OCD Builder Sequence"
 
-Fortunately, the configuration to do this isn't so large: 
+That seems like quite a lot of things. Fortunately it is a single release without a lot of configuration to run:
 
 ```yaml
 repositories:
@@ -16,10 +16,10 @@ releases:
   - name:  {{ requiredEnv "ENV_PREFIX" }}-realworld
     labels:
       builder: realworld
-    chart: ocd-meta/ocd-builder
+    chart: ocd-meta/ocd-release-build
     version: "1.0.0"
     values:
-      - name: realworld
+      - name: {{ requiredEnv "ENV_PREFIX" }}-realworld
       - s2iimage: nodejs-8-rhel7
       - memory_limit: 1024Mi
       - source_repository_ref: master
@@ -30,13 +30,6 @@ releases:
       - build_env: 
         - name: APP_KEY
           value: "{{ requiredEnv "APP_KEY" }}"
-  - name: {{ requiredEnv "ENV_PREFIX" }}-realworld-webhook
-    labels:
-      ocd-builder-webhook: realworld
-    chart: ocd-meta/ocd-builder-webhook
-    version: "1.0.0"
-    values:
-      - name: webhook-realworld
       - webhookRepFullname: "{{ requiredEnv "OCD_GIT_PATH" }}"
       - buildNamespace: "{{ requiredEnv "PROJECT" }}"
       - build: realworld
@@ -46,7 +39,11 @@ releases:
           value: "{{ requiredEnv "OPENSHIFT_SERVER" }}"
 ```
 
-In that `helmfile.yaml` there are two releases. One of them is the `ocd-builder` that will build the code and tag it. The other is the `ocd-builder-webhook` that will catch the release webhook, extract the  trigger a build of the code with   
+The reason that it has a lot of moving parts is that you are not able to run a custom build type of a secured multi-tenant OpenShift cluster such as Online Pro. Instead of one custom piece of logic doing everything we will assemble some off the shelf pieces:
+
+1. The `realworld-build-env` deployment will be a webhook deployment that simply extracts the tag number and updates a standard build configuration to use the named tag. 
+1. The `realworld-build-env` build configuration will be a standard s2i build that build pulls the code and build an image container that it pushes to the internal docker repo as `realworld-build-env:latest`. When we first install this build it will build the master branch and push it to latest which is the typical thing that a build vanilla build does. 
+1. The `tag-realworld-build-env` build configuration is a standard s2i build that is configured as a cascading build that responds has a trigger whenever there are pushes to `realworld-build-env:latest`. It doesn't actually do an actual build. The git repo it pulls from only as the tagging script. It inspects the meta-data in the git repo for `realworld-build-env:latest` that includes the git tag that built the image then applies the tag to the image. 
 
 ## Prerequisites
 
