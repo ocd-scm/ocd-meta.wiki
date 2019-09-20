@@ -1,4 +1,4 @@
-Minishift lets you run OKD on your laptop. There is another short demo that shows [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift) using pre-built images deployed onto Minishift. In this demo we will complete the picture by setting up a git webhook for tag events that triggers are release build that is ready to deploy. The [full tutorial](https://github.com/ocd-scm/ocd-meta/wiki/Full-Tutorial:-Minishift) shows how to set up everything up with multiple environments on Minishift.
+Minishift lets you run OKD on your laptop. This demo builds upon the short demo that shows [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift) using pre-built images deployed onto Minishift. In this demo we will reuse the same setup but complete the picture by setting up a git webhook for tag events that triggers are release build that is ready to deploy. That will move us away from taking tagged images published on a public repo and let us build secure images from a git release tag directly into openshift. 
 
 Here is what this shorter tutorial will setup: 
 
@@ -169,3 +169,7 @@ We can now fill those into a release webhook within Gitea:
 [gitea-release-webhook]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/gitea-release-webhook.png?raw=true "Gitea Release Webhook"
 
 When we create a release we will now see the webhook fire and a build get pushed. 
+
+# See Next
+
+The [full tutorial](https://github.com/ocd-scm/ocd-meta/wiki/Full-Tutorial:-Minishift) shows how to set up everything up with multiple environments running on Minishift with promotion of images between environments. 
