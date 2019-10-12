@@ -6,11 +6,11 @@ Here is what this tutorial adds to the existing set up:
 
 [ocd-build-sequence]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/ocd-release-build-sequence.png?raw=true "OCD Builder Sequence"
 
-The reason that it has a lot of moving parts is that you are not able to run a custom build type of a secured multi-tenant OpenShift cluster such as OpenShift Online Pro. Instead of one custom piece of logic doing everything we need to assemble some off-the-shelf pieces:
+The reason that it has a lot of moving parts is a secure multi-tenant OpenShift cluster such as OpenShift Online Pro will not enable custom build types. Instead of one custom piece of logic doing everything we need to assemble some off-the-shelf pieces:
 
 1. The `realworld-build-env` deployment will be a webhook deployment that simply extracts the tag number for a git release webhook. It then updates a standard `BuildConfig` to build the new git tag. 
-1. The `realworld-build-env` build configuration will be a standard s2i build that pulls the code and builds an image pushed into the internal docker repo as `realworld-build-env:latest`. When first installed it builds the master branch. Whenever there is a git release it is updated to build the release tag. The change in its configuration causes it to build the tagged code and push it into the internal docker repo as `realworld-build-env:latest`
-1. The `tag-realworld-build-env` build configuration is a standard s2i build that is configured as a cascading build. It responds whenever there are pushes to `realworld-build-env:latest`. It doesn't actually do any building. The git repo it pulls from only as the image tagging script. The build is just a way to run the image tagging script that inspects the meta-data in the git repo for `realworld-build-env:latest` to learn the git tag built into the image. It then tags the `realworld-build-env:latest` image with the git tag. 
+1. The `realworld-build-env` build configuration will be a standard s2i build that pulls the code and builds an image pushed into the internal docker repo as `realworld-build-env:latest`. When first installed it builds the master branch. Whenever there is a git release it is updated to build the release tag. It builds the tagged code and push it into the internal docker repo as `realworld-build-env:latest`
+1. The `tag-realworld-build-env` build configuration is a standard s2i build that is configured as a cascading build. It responds whenever there are pushes to `realworld-build-env:latest`. It doesn't actually do any building. The git repo it pulls from only as the image tagging script. The build is just a way to run the image tagging script that inspects the meta-data in the git repo for `realworld-build-env:latest` to learn the git tag. It then tags the `realworld-build-env:latest` image with the same git tag. 
 
 Fortunately, it is a single release without a lot of configuration:
 
