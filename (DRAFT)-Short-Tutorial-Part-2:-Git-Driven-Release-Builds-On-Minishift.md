@@ -39,7 +39,6 @@ releases:
       - webhookRepFullname: "{{ requiredEnv "OCD_GIT_PATH" }}"
       - buildNamespace: "{{ requiredEnv "PROJECT" }}"
       - build: realworld
-      - insecureSkipTlsVerify: true
       - deploy_env: 
         - name: OPENSHIFT_SERVER
           value: "{{ requiredEnv "OPENSHIFT_SERVER" }}"
@@ -60,31 +59,10 @@ ocd-short-demo-ocd-webhook    	2       	Mon Sep  2 07:14:59 2019	DEPLOYED	ocd-en
 ocd-short-demo-realworld      	5       	Wed Sep  4 21:15:57 2019	DEPLOYED	ocd-deployer-1.0.0           	           	ocd-short-demo
 ```
 
-## Build Infrastructure Setup
+## Build Infrastructure Set up
 
-### Release Build Webhook
+TODO
 
-Now that we have the build infrastructure we can look up the URL for the ocd-builder-webhook:
-
-```sh
-$ oc get route realworld-build-env | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
-http://webhook-realworld-build-env.192.168.99.100.nip.io/hooks/ocd-builder
-```
-
-We can also lookup the secret: 
-
-```sh
-$ oc describe dc realworld-build-env | grep WEBHOOK_SECRET | awk '{print $2}'
-PMQPBPSbR7
-```
-
-We can now fill those into a release webhook within Gitea:
-
-![Gitea Release Webhook][gitea-release-webhook]
-
-[gitea-release-webhook]: https://github.com/ocd-scm/ocd-meta/blob/master/imgs/gitea-release-webhook.png?raw=true "Gitea Release Webhook"
-
-When we create a release we will now see the webhook fire and a build get pushed. 
 
 # See Next
 
