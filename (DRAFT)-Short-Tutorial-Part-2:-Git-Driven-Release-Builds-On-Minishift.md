@@ -46,6 +46,8 @@ releases:
 
 ## Prerequisites
 
+You need to complete the first tutorial which will setup everything you need to deploy the build yaml above. It will also create a demo deployment that can deploy our release builds:
+
 [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift). 
 
 At the end of that you should have a gitea repo `ocd-demo-env-short` that recated the following releases: 
