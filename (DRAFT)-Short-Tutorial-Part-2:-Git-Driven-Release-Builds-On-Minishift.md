@@ -51,7 +51,7 @@ You need to complete the first tutorial which will setup everything you need to 
 
 [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift). 
 
-At the end of that you should have a gitea repo `ocd-demo-env-short` that recated the following releases: 
+At the end of that you should have a gitea repo `ocd-demo-env-short` that created the following releases: 
 
 ```
 $ oc login https://192.168.99.100:8443/
@@ -64,7 +64,18 @@ ocd-short-demo-realworld      	5       	Wed Sep  4 21:15:57 2019	DEPLOYED	ocd-de
 
 ## Build Infrastructure Set up
 
-TODO
+We are going to reuse the git repo and OCD webhook from the first short tutorial. If you haven’t yet completed that tutorial do so now.
+
+Next we need create a new folder to hold the yaml file above. We can `mkdir build-realworld` for that and place the yaml above into it as a file `helmfile.yaml`. 
+
+The next thing we need to do is define any new environment variables required by the build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied. In this case there is only one new variable `APP_KEY` which is a ReactJS security setting. We can define that setting in an `envvars` file then git-secret encrypt the file before committing it into Git. For the demo installed into Minishift wont bother to encrypt this file:
+
+```sh
+$ cat build-react/envvars
+APP-KEY=changeme
+```
+
+Obviously, with a real build, you would use a strong random number generator to create the secret value. 
 
 
 # See Next
