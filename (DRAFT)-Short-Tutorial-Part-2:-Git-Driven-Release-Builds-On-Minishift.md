@@ -119,16 +119,18 @@ Note the name of your pod will include a random string so that command tries to 
 
 Now when you push the helmfile and new envvars file to the git repo you should see fro the logs the pod install the new release build.
 
-You can check the release is installed correctly using helm. Now we can RSH into that pod with all the tools and look helm release it has installed for us:
+You can check the release is installed correctly using helm. Now we can RSH into that pod with all the tools and look helm release it has installed a new release of type `ocd-release-build-1.0.0` in addition to the `ocd-deployer-1.0.0` installed by the last tutorial:
 
 ```sh
 $ oc rsh $OCD_POD
 sh-4.2$ helm list | grep realworld 
-uniqkey-eng-realworld                          	1       	Fri Oct 18 06:15:58 2019	DEPLOYED	ocd-release-build-1.0.0               	           	uniqkey-eng     
+helm list | grep realworld 
+ocd-short-demo-realworld      	9       	Sun Oct 20 15:54:08 2019	DEPLOYED	ocd-deployer-1.0.0           	           	ocd-short-demo
+ocd-short-demo-realworld-build	1       	Sun Oct 20 15:53:48 2019	DEPLOYED	ocd-release-build-1.0.0      	           	ocd-short-demo
 sh-4.2$
 ```
 
-That release is DEPLOYED and not failed so we are good. If it was FAILED we might have to helm `delete --purge uniqkey-eng-realworld` to blow it way to try again.
+If the release has status FAILED we might have to helm `delete --purge uniqkey-eng-realworld` to blow it way in order to try again.
 
 # See Next
 
