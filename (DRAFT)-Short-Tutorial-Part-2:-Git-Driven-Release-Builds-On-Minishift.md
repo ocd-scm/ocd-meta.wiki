@@ -74,14 +74,14 @@ The next thing we need to do is define any new environment variables required by
  * `OCD_GIT_REPO` the git url of the code to pull and build onto a release image. We will need to setup a new git repo in Gitea running on Minishift and use its URL.
  * `OCD_GIT_PATH` the path named in the webhook event. We will be reusing the same git repo as we used in the first demo. 
 
-We can define these setting in an `envvars` file then git-secret encrypt the file before committing it into Git. For the demo installed into Minishift wont bother to encrypt this file:
+We define these setting in an `envvars` file:
 
 ```sh
 $ cat build-react/envvars
 APP-KEY=changeme
 ```
 
-Obviously, with a real build, you would use a strong random number generator to create the secret value. 
+Obviously, with a real build, you would use a strong random number generator to create the secret value. As the file contains a secret we should git-secret encrypt the file before committing it into Git. For the demo installed into Minishift wont bother to encrypt this file
 
 
 # See Next
