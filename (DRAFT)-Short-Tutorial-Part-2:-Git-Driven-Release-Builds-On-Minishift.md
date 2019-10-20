@@ -106,21 +106,24 @@ You need to edit the username and repo URLs to match your Gitea install. In the 
 Now we are ready to push the code into git. Before we do that we can tail the logs of the ocd-environment-webook pod to see how it responds to the yaml. In a separate terminal use oc to tail the logs:
 
 ```sh
+# change to the demo project
+$ oc project ocd-short-demo
 # first lookup the pod name
-oc get pods | grep ocd-environment-webhook
+$ export OCD_POD=$(oc get pods |  awk '$1~/ocd-environment-webhook/{print $1}') && echo $OCD_POD
+ocd-environment-webhook-2-46pb7
 # tail the logs by pod name
-oc logs -f ocd-environment-webhook-9-vdrrp
+oc logs -f $OCD_POD
 ```
 
-Note the name of your pod will include a random string so you have to edit the command to look at your pod.
+Note the name of your pod will include a random string so that command tries to look it up based on a partial name patch. If it doesn't find your pod you should check that it is deployed correctly as per the first tutorial. 
 
-Now when you push the helmfile and new envvars file to the git repo you should see the pod install the new release build.
+Now when you push the helmfile and new envvars file to the git repo you should see fro the logs the pod install the new release build.
 
 You can check the release is installed correctly using helm. Now we can RSH into that pod with all the tools and look helm release it has installed for us:
 
 ```sh
-$ oc rsh ocd-environment-webhook-9-vdrrp
-sh-4.2$ helm list | grep realworld
+$ oc rsh $OCD_POD
+sh-4.2$ helm list | grep realworld 
 uniqkey-eng-realworld                          	1       	Fri Oct 18 06:15:58 2019	DEPLOYED	ocd-release-build-1.0.0               	           	uniqkey-eng     
 sh-4.2$
 ```
