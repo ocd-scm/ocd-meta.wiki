@@ -68,7 +68,13 @@ We are going to reuse the git repo and OCD webhook from the first short tutorial
 
 Next we need create a new folder to hold the yaml file above. We can `mkdir build-realworld` for that and place the yaml above into it as a file `helmfile.yaml`. 
 
-The next thing we need to do is define any new environment variables required by the build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied. In this case there is only one new variable `APP_KEY` which is a ReactJS security setting. We can define that setting in an `envvars` file then git-secret encrypt the file before committing it into Git. For the demo installed into Minishift wont bother to encrypt this file:
+The next thing we need to do is define any new environment variables required by the build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied. In this case there are three new variables: 
+
+ * `APP_KEY` which is a ReactJS security setting. 
+ * `OCD_GIT_REPO` the git url of the code to pull and build onto a release image. We will need to setup a new git repo in Gitea running on Minishift and use its URL.
+ * `OCD_GIT_PATH` the path named in the webhook event. We will be reusing the same git repo as we used in the first demo. 
+
+We can define these setting in an `envvars` file then git-secret encrypt the file before committing it into Git. For the demo installed into Minishift wont bother to encrypt this file:
 
 ```sh
 $ cat build-react/envvars
