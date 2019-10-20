@@ -1,4 +1,4 @@
-Minishift lets you run OKD on your laptop. This is the second part of a walk through that started with [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift). In the first part, we used a generic OCD chart to deploy and update a pre-built images of a realword.io demo app. In this part, we will install some build infrastructure that responds to Git release webhook events to build and tag release images. This completes the picture of how to do end-to-end build and deployment of code driven only by git commands. 
+This is the second part of a walk through that started with [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift).  Minishift lets you run OKD on your laptop to test drive OCD. In the first part, we used a generic OCD chart to deploy and update a pre-built images of a realword.io demo app. In this second part, we will install some build infrastructure that responds to Git release webhook events to build and tag release images. This completes the picture of how to do end-to-end build and deployment of code driven only by git commands. 
 
 Here is what this tutorial adds to the existing set up: 
 
@@ -65,7 +65,7 @@ ocd-short-demo-realworld      	5       	Wed Sep  4 21:15:57 2019	DEPLOYED	ocd-de
 
 We are going to reuse the git repo and OCD webhook from the first short tutorial. If you haven’t yet completed that tutorial do so now.
 
-We need to set up a git repo with the ReactJS demo code. As we will create your own git webhook to trigger release builds you need to create your own repo. As it needs to fire the webhook at OCD running in Minishift we need to host the git repo in Minishift. So you need to create an empty repo within Gitea called `realworld-react-redux` then use the following to clone the demo code and push it into Gitea:
+We need to set up a git repo with the ReactJS demo code. As we will create your own git webhook to trigger release builds you need to create your own repo. As it needs to fire the webhook at OCD running in Minishift we need to host the git repo in Minishift. So you create an empty repo within Gitea called `realworld-react-redux` then use the following to clone the demo code and push it into Gitea:
 
 ```sh
 git clone https://github.com/simbo1905/react-redux-realworld-example-app realworld-react-redux
@@ -84,9 +84,9 @@ git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-re
 git push minishift master
 ```
 
-Back in the first repo `ocd-demo-env-short.git` that holds the OCD environment configuration we need create a new folder to hold the yaml file shown above. We can `mkdir build-realworld` for that and place the yaml into it as a file named `helmfile.yaml`. 
+You will have to change those settings to match your local Gitea set up. Back in the original repo `ocd-demo-env-short.git` that holds the OCD environment configuration we need create a new folder to hold the `ocd-release-build` yaml shown above. We can `mkdir build-realworld` for that and place the yaml into it as a file named `helmfile.yaml`. 
 
-The next thing we need to do is define any new environment variables required by the build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied. In this case there are three new variables: 
+The next thing we need to do is define any new environment variables required by the build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied for OCD to run. In this case there are three new variables: 
 
  * `APP_KEY` which is a ReactJS security setting. 
  * `OCD_GIT_REPO` the git url of the code to pull and build onto a release image. We will need to setup a new git repo in Gitea running on Minishift and use its URL.
