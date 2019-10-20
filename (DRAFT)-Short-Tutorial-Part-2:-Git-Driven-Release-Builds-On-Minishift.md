@@ -66,7 +66,26 @@ ocd-short-demo-realworld      	5       	Wed Sep  4 21:15:57 2019	DEPLOYED	ocd-de
 
 We are going to reuse the git repo and OCD webhook from the first short tutorial. If you haven’t yet completed that tutorial do so now.
 
-Next we need create a new folder to hold the yaml file above. We can `mkdir build-realworld` for that and place the yaml above into it as a file `helmfile.yaml`. 
+We need to set up a git repo with the ReactJS demo code. As we will create your own git webhook to trigger release builds you need to create your own repo. As it needs to fire the webhook at OCD running in Minishift we need to host the git repo in Minishift. So you need to create an empty repo within Gitea called `realworld-react-redux` then use the following to clone the demo code and push it into Gitea:
+
+```sh
+git clone https://github.com/simbo1905/react-redux-realworld-example-app realworld-react-redux
+cd realworld-react-redux
+# this should print the gitea url. If it doesn't set it manually: 
+oc project gitea
+GITEA_URL=$(oc get routes | awk '$1~/gitea/{print $2}')
+echo $GITEA_URL
+# set this to an access token created in Gitea to avoid having to use a username and password
+ACCESS_TOKEN=f64960a3a63f5b6ac17916c9be2dad8dc76c7131
+# set this to your username in gitea needed to compute the url to your repo below 
+USER_NAME=simbo1905
+# add the gitea repo as a remote
+git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-react-redux.git
+# push the code into Gitea
+git push minishift master
+```
+
+Back in the first repo `ocd-demo-env-short.git` that holds the OCD environment configuration we need create a new folder to hold the yaml file shown above. We can `mkdir build-realworld` for that and place the yaml into it as a file named `helmfile.yaml`. 
 
 The next thing we need to do is define any new environment variables required by the build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied. In this case there are three new variables: 
 
@@ -74,15 +93,42 @@ The next thing we need to do is define any new environment variables required by
  * `OCD_GIT_REPO` the git url of the code to pull and build onto a release image. We will need to setup a new git repo in Gitea running on Minishift and use its URL.
  * `OCD_GIT_PATH` the path named in the webhook event. We will be reusing the same git repo as we used in the first demo. 
 
-We define these setting in an `envvars` file:
+We define these setting in an `envvars` file. You need to use the Git URL that corresponds to you gitea repo holding the ReactJS code. 
 
 ```sh
 $ cat build-react/envvars
 APP-KEY=changeme
+OCD_GIT_REPO=http://8a0b82563b5c93f3b1137dd21be60b6c8c85569e@gitea-gitea.192.168.99.100.nip.io/simbo1905/env-eng.git
+OCD_GIT_PATH=simbo1905/ocd-demo-env-short
 ```
 
-Obviously, with a real build, you would use a strong random number generator to create the secret value. As the file contains a secret we should git-secret encrypt the file before committing it into Git. For the demo installed into Minishift wont bother to encrypt this file
+You need to edit the username and repo URLs to match your Gitea install. In the demo above we are using a HTTPS git URL with a person access token. With real builds you can use an SSH URL and an SSH deploy key.
 
+Obviously, with a real build, you would use a strong random number generator to create the secret `APP_KEY` value. As the file contains a secret we should git-secret encrypt the file before committing it into Git. For the demo installed into Minishift won't bother to encrypt this file.
+
+Now we are ready to push the code into git. Before we do that we can tail the logs of the ocd-environment-webook pod to see how it it responds to the yaml. In a separate terminal use oc to tail the logs:
+
+```sh
+# first lookup the pod name
+oc get pods | grep ocd-environment-webhook
+# tail the logs by pod name
+oc logs -f ocd-environment-webhook-9-vdrrp
+```
+
+Note the name of your pod will include a random string so you have to edit the command to look at your pod.
+
+Now when you push the helmfile and new envvars file to the git repo you should see the pod install the new release build.
+
+You can check the release is installed correctly using helm. Now we can RSH into that pod with all the tools and look helm release it has installed for us:
+
+```sh
+$ oc rsh ocd-environment-webhook-9-vdrrp
+sh-4.2$ helm list | grep realworld
+uniqkey-eng-realworld                          	1       	Fri Oct 18 06:15:58 2019	DEPLOYED	ocd-release-build-1.0.0               	           	uniqkey-eng     
+sh-4.2$
+```
+
+That release is DEPLOYED and not failed so we are good. If it was FAILED we might have to helm `delete --purge uniqkey-eng-realworld` to blow it way to try again.
 
 # See Next
 
