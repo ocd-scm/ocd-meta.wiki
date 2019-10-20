@@ -97,15 +97,15 @@ We define these setting in an `envvars` file. You need to use the Git URL that c
 ```sh
 $ cat build-react/envvars
 APP-KEY=changeme
-OCD_GIT_REPO=http://8a0b82563b5c93f3b1137dd21be60b6c8c85569e@gitea-gitea.192.168.99.100.nip.io/simbo1905/env-eng.git
+OCD_GIT_REPO=http://8a0b82563b5c93f3b1137dd21be60b6c8c85569e@gitea-gitea.192.168.99.100.nip.io/simbo1905/realworld-react-redux.git
 OCD_GIT_PATH=simbo1905/ocd-demo-env-short
 ```
 
-You need to edit the username and repo URLs to match your Gitea install. In the demo above we are using a HTTPS git URL with a person access token. With real builds you can use an SSH URL and an SSH deploy key.
+You need to edit the username and repo URLs to match your Gitea install. In the demo above we are using a HTTPS git URL with a personal access token. With real builds, you can use an SSH URL and an SSH deploy key.
 
 Obviously, with a real build, you would use a strong random number generator to create the secret `APP_KEY` value. As the file contains a secret we should git-secret encrypt the file before committing it into Git. For the demo installed into Minishift won't bother to encrypt this file.
 
-Now we are ready to push the code into git. Before we do that we can tail the logs of the ocd-environment-webook pod to see how it it responds to the yaml. In a separate terminal use oc to tail the logs:
+Now we are ready to push the code into git. Before we do that we can tail the logs of the ocd-environment-webook pod to see how it responds to the yaml. In a separate terminal use oc to tail the logs:
 
 ```sh
 # first lookup the pod name
