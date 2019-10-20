@@ -63,9 +63,7 @@ ocd-short-demo-realworld      	5       	Wed Sep  4 21:15:57 2019	DEPLOYED	ocd-de
 
 ## Build Infrastructure Set up
 
-We are going to reuse the git repo and OCD webhook from the first short tutorial. If you haven’t yet completed that tutorial do so now.
-
-We need to set up a git repo with the ReactJS demo code. As we will create your own git webhook to trigger release builds you need to create your own repo. As it needs to fire the webhook at OCD running in Minishift we need to host the git repo in Minishift. So you create an empty repo within Gitea called `realworld-react-redux` then use the following to clone the demo code and push it into Gitea:
+We need to set up a git repo with the ReactJS demo code. As we will create your own git webhook to trigger release builds you need to create your own repo. As it needs to fire the webhook at OCD running in Minishift we need to host the git repo in Minishift. In the first tutorial you set up a Gitea server in Minishift. Create an empty repo within Gitea called `realworld-react-redux` then use the following to clone the demo code and push it into Gitea:
 
 ```sh
 git clone https://github.com/simbo1905/react-redux-realworld-example-app realworld-react-redux
@@ -84,9 +82,11 @@ git remote add minishift http://$ACCESS_TOKEN@$GITEA_URL/$USER_NAME/realworld-re
 git push minishift master
 ```
 
-You will have to change those settings to match your local Gitea set up. Back in the original repo `ocd-demo-env-short.git` that holds the OCD environment configuration we need create a new folder to hold the `ocd-release-build` yaml shown above. We can `mkdir build-realworld` for that and place the yaml into it as a file named `helmfile.yaml`. 
+You will have to change those settings to match your local Gitea set up. 
 
-The next thing we need to do is define any new environment variables required by the build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied for OCD to run. In this case there are three new variables: 
+OCD recommend you use a separate git repo to hold your infrastructure-as-code `helmfile.yaml`. We can reuse the  `ocd-demo-env-short` git repo and OCD webhook from the first short tutorial. If you haven’t yet completed that tutorial do so now.
+
+In the `ocd-demo-env-short` repo make a new folder with `mkdir build-realworld` and create a `helmfile.yaml` holding the yaml above. We then need to define any new environment variables required by the release build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied for OCD to run. In this case there are three variables we need to define: 
 
  * `APP_KEY` which is a ReactJS security setting. 
  * `OCD_GIT_REPO` the git url of the code to pull and build onto a release image. We will need to setup a new git repo in Gitea running on Minishift and use its URL.
