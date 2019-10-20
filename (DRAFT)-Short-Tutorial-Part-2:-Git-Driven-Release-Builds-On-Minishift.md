@@ -15,6 +15,7 @@ The reason that it has a lot of moving parts is a secure multi-tenant OpenShift 
 Fortunately, it is a single release without a lot of configuration:
 
 ```yaml
+
 repositories:
   - name: ocd-meta 
     url: https://ocd-scm.github.io/ocd-meta/charts
