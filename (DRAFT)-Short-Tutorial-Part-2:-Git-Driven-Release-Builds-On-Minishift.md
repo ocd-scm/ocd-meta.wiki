@@ -1,4 +1,4 @@
-This is the second part of a walk through that started with [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift).  Minishift lets you run OKD on your laptop to test drive OCD. In the first part, we used a generic OCD chart to deploy and update a pre-built images of a realword.io demo app. In this second part, we will install some build infrastructure that responds to Git release webhook events to build and tag release images. This completes the picture of how to do end-to-end build and deployment of code driven only by git commands. 
+This is the second part of a walk through that started with [Git Driven Deployments On Minishift](https://github.com/ocd-scm/ocd-meta/wiki/Short-Tutorial:-Git-Driven-Deployments-On-Minishift).  Minishift lets you run OKD on your laptop to test drive OCD. In the first part, we used a generic OCD chart to deploy and update a pre-built images of a realword.io demo app. In this second part, we will install some build infrastructure that responds to Git release webhook events to build and tag release images. This completes the picture of how to do end-to-end build and deployment of code driven only by git commands using only OKD Kubernetes. 
 
 Here is what this tutorial adds to the existing set up: 
 
@@ -84,7 +84,7 @@ git push minishift master
 
 You will have to change those settings to match your local Gitea set up. 
 
-OCD recommend you use a separate git repo to hold your infrastructure-as-code `helmfile.yaml`. We can reuse the  `ocd-demo-env-short` git repo and OCD webhook from the first short tutorial. If you haven’t yet completed that tutorial do so now.
+With OCD recommend you use a separate git repo to hold your infrastructure-as-code `helmfile.yaml`. We can reuse the  `ocd-demo-env-short` git repo and OCD webhook from the first short tutorial. If you haven’t yet completed that tutorial do so now.
 
 In the `ocd-demo-env-short` repo make a new folder with `mkdir build-realworld` and create a `helmfile.yaml` holding the yaml above. We then need to define any new environment variables required by the release build. We can look at the environment variables defined on the `ocd-environment-webhook` to see which environment variables are already supplied for OCD to run. In this case there are three variables we need to define: 
 
@@ -101,7 +101,7 @@ OCD_GIT_REPO=http://8a0b82563b5c93f3b1137dd21be60b6c8c85569e@gitea-gitea.192.168
 OCD_GIT_PATH=simbo1905/ocd-demo-env-short
 ```
 
-You need to edit the username and repo URLs to match your Gitea install. In the demo above we are using a HTTPS git URL with a personal access token. With real builds, you can use an SSH URL and an SSH deploy key. Also, with a real build, you would use a strong random number generator to create the secret `APP_KEY` value. As the file contains a secret we should git-secret encrypt the file before committing it into Git. For this demo installed into Minishift won't bother to encrypt this file.
+You need to edit the username and repo URLs to match your Gitea install. In the demo above we are using a HTTPS git URL with a personal access token. With real builds, you can use an SSH URL and an SSH deploy key. Also, with a real ReactJS build, you would use a strong random number generator to create the secret `APP_KEY` value. As the file contains a secret we should git-secret encrypt the file before committing it into Git. For this demo installed into Minishift won't bother to git-secret encrypt this file.
 
 Now we are ready to push the code into git. Before we do that we can tail the logs of the ocd-environment-webook pod to see how it responds to the yaml. In a separate terminal use oc to tail the logs:
 
@@ -117,7 +117,7 @@ oc logs -f $OCD_POD
 
 Note the name of your pod will include a random string so that command tries to look it up based on a partial name patch. If it doesn't find your pod you should check that it is deployed correctly as per the first tutorial. 
 
-Now when you push the helmfile and new envvars file to the git repo you should see fro the logs the pod install the new release build.
+Now when you push the helmfile and new envvars file to the git repo you should see from the pods logs new release build being installed.
 
 You can check the release is installed correctly using helm. Now we can RSH into that pod with all the tools and look helm release it has installed a new release of type `ocd-release-build-1.0.0` in addition to the `ocd-deployer-1.0.0` installed by the last tutorial:
 
@@ -131,6 +131,24 @@ sh-4.2$
 ```
 
 If the release has status FAILED we might have to helm `delete --purge uniqkey-eng-realworld` to blow it way in order to try again.
+
+We now need to set up the git release webhook in our ReactJS demo app repo. We can lookup the URL of the webhook with:
+
+```sh
+$ oc get route ocd-short-demo-realworld-build | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
+http://ocd-short-demo-realworld-build-ocd-short-demo.192.168.99.100.nip.io/hooks/ocd-builder
+```
+
+We can lookup the webhook secret with: 
+
+```sh
+$ oc describe dc ocd-short-demo-realworld-build | grep WEBHOOK_SECRET | awk '{print $2}'
+1xBsSEN60n
+```
+
+We can now setup a custom webhook in gitea for release events that fires json that looks like this: 
+
+![gitea release webhook](https://ocd-scm.github.io/ocd-meta/imgs/gitea-release-webhook.png)
 
 # See Next
 
