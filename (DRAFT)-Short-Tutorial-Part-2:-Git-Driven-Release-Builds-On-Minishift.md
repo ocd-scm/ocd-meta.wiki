@@ -152,6 +152,13 @@ git tag v0.0.3
 git push minishift v0.0.3
 ```
 
+This will kick off a build that you can see with oc: 
+
+```sh
+$ oc get builds
+NAME                                   TYPE      FROM          STATUS                    STARTED          DURATION
+ocd-short-demo-realworld-build-2       Source    Git@7a70c41   Running                   24 seconds ago
+```
 
 
 # See Next
