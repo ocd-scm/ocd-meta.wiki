@@ -117,7 +117,11 @@ oc logs -f $OCD_POD
 
 Note the name of your pod will include a random string so that command tries to look it up based on a partial name patch. If it doesn't find your pod you should check that it is deployed correctly as per the first tutorial. 
 
-Now when you push the helmfile and new envvars file to the git repo you should see fro the logs the pod install the new release build.
+Now when you push the helmfile and new envvars file to the git repo you should see fro the logs the pod install the new release build. The logs should show the successful match of the webhook secret setup in the first tutorial: 
+
+```
+[webhook] 2019/10/23 18:43:04 [a85aac] ocd-environment-webhook hook triggered successfully
+```
 
 You can check the release is installed correctly using helm. Now we can RSH into that pod with all the tools and look helm release it has installed a new release of type `ocd-release-build-1.0.0` in addition to the `ocd-deployer-1.0.0` installed by the last tutorial:
 
@@ -130,7 +134,7 @@ ocd-short-demo-realworld-build	1       	Sun Oct 20 15:53:48 2019	DEPLOYED	ocd-re
 sh-4.2$
 ```
 
-If the release has status FAILED we might have to helm `delete --purge uniqkey-eng-realworld` to blow it way in order to try again. 
+If the release has status FAILED we might have to helm `delete --purge ocd-short-demo-realworld-build` to blow it way in order to try again. 
 
 The release will have kicked off a build of the master branch of our code. This will then trigger the tag build to run which fails to resolve a release tag for the master branch so it fails: 
 
@@ -145,12 +149,34 @@ ocd-short-demo-realworld-build-1       Source    Git@7a70c41   Complete         
 tag-ocd-short-demo-realworld-build-2   Source    Git@a05db05   Failed (AssembleFailed)   2 minutes ago   7s
 ```
 
+We next need to set up a webhook on Gitea that will respond to releases of the ReactJS code and build a release image. We can lookup the webhook endpoint on the build with: 
+
+```sh
+$  oc get route ocd-short-demo-realworld-build  | awk 'NR>1{print "http://" $2 "/hooks/ocd-builder"}'
+http://ocd-short-demo-realworld-build-ocd-short-demo.192.168.99.100.nip.io/hooks/ocd-builder
+```
+
+Then we can look up the build webhook secret with: 
+
+```sh
+$ oc describe dc ocd-short-demo-realworld-build | awk '$1~/WEBHOOK_SECRET:/{print $2}'
+AyFGCSykx2
+```
+
+Here is how it looks: 
+
+![ocd release webhook](https://ocd-scm.github.io/ocd-meta/imgs/gitea-release-webhook.png)
+
 We can now push a release tag into the ReactJS repo in order it to trigger a release build. In the realworld repo push a release tag:
 
 ```sh
-git tag v0.0.3
-git push minishift v0.0.3
+git tag v0.1.0
+git push minishift v0.1.0
 ```
+
+Then we can go into the web UI and create a new release from this tag: 
+
+![ocd release webhook](https://ocd-scm.github.io/ocd-meta/imgs/gitea-realworld-release.png)
 
 This will kick off a build that you can see with oc: 
 
@@ -160,6 +186,20 @@ NAME                                   TYPE      FROM          STATUS           
 ocd-short-demo-realworld-build-2       Source    Git@7a70c41   Running                   24 seconds ago
 ```
 
+Now we can remove the lines that we set up in the previous tutorial that downloads images from docker.io:
+
+```sh
+$ cat realworld-react-redux/ocd-pre-apply-hook 
+#!/bin/bash
+set +x
+# import the images for this project which may already exist
+"${OCD_CHECKOUT_PATH}/realworld-react-redux/import-images.sh"
+$ rm realworld-react-redux/ocd-pre-apply-hook && rm realworld-react-redux/import-images.sh
+```
+
+The images that we will deploy using the previous tutorial can be created by the build infrastructure that was created in this tutorial. 
+
+Putting it all together you create a release in the ReactJS repo that creates an image with the same tag. When you are ready to run it you update the deployment configuration. 
 
 # See Next
 
