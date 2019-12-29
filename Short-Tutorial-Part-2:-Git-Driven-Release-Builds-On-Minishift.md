@@ -203,4 +203,4 @@ Putting it all together you create a release in the ReactJS repo that creates an
 
 # See Next
 
-The [full tutorial](https://github.com/ocd-scm/ocd-meta/wiki/Full-Tutorial:-Minishift) shows how to set up everything up with multiple environments running on Minishift with promotion of images between environments. 
+The [full tutorial](https://github.com/ocd-scm/ocd-meta/wiki/Full-Tutorial:-Minishift) shows how to set up everything up with multiple environments running on Minishift with promotion of images between environments. Alternatively, there is a full tutorial about setting up multiple environments on OpenShift Online Pro. 
